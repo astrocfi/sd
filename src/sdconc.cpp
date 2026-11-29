@@ -5889,6 +5889,118 @@ extern void punt_centers_use_concept(setup *ss, setup *result) THROW_DECL
 
 
 
+// Typically called with 4 entries (at most 8), so insertion sort is faster than
+// any more sophisticated alternative.
+static void sort_by_coord(int *arr, int n, const int8_t *coords, bool descending)
+{
+   for (int i = 1; i < n; i++) {
+      int v = arr[i];
+      int j = i - 1;
+      while (j >= 0 && (descending ? (coords[arr[j]] < coords[v])
+                                   : (coords[arr[j]] > coords[v]))) {
+         arr[j + 1] = arr[j];
+         j--;
+      }
+      arr[j + 1] = v;
+   }
+}
+
+
+// If picked[0..n-1] all share the same ortho_coords[] (collinear) and have strictly
+// distinct coords[], sort them by coords[] (ascending for rot == 0, descending for
+// rot == 1), populate *out as a 1D slice-projection fixer into ink, and return true.
+static bool build_slice_axis(
+   const int *picked,
+   int n,
+   setup_kind ink,
+   const int8_t *coords,
+   const int8_t *ortho_coords,
+   setup_kind outk,
+   uint32_t rot,
+   select::fixer *out)
+{
+   const coordrec *dst_cr = setup_attrs[ink].nice_setup_coords;
+   if (!dst_cr)
+      return false;
+
+   for (int i = 1; i < n; i++) {
+      if (ortho_coords[picked[i]] != ortho_coords[picked[0]])
+         return false;
+   }
+
+   int sorted[MAX_PEOPLE];
+   int dst[MAX_PEOPLE];
+   for (int i = 0; i < n; i++) {
+      sorted[i] = picked[i];
+      dst[i] = i;
+   }
+
+   // Order source spots along the slice axis (W->E if rot==0, N->S if rot==1).
+   sort_by_coord(sorted, n, coords, rot != 0);
+
+   for (int i = 0; i + 1 < n; i++) {
+      if (coords[sorted[i]] == coords[sorted[i + 1]])
+         return false;
+   }
+
+   // Destination spot indices aren't numbered left-to-right, so sort them by x too.
+   sort_by_coord(dst, n, dst_cr->xca, false);
+
+   *out = select::fixer();
+   out->ink = ink;
+   out->outk = outk;
+   out->rot = rot;
+   out->numsetups = 1;
+   for (int i = 0; i < n; i++)
+      out->indices[dst[i]] = (int8_t) sorted[i];
+   return true;
+}
+
+
+// Find a 1D slice-projection fixer for a subset of a 1xN setup using
+// setup_attrs[kk].nice_setup_coords (west-to-east x order, rot = 0).
+static bool find_slice_fixer(
+   setup_kind kk,
+   uint32_t thislivemask,
+   const setup *orig_ss,
+   select::fixer *out)
+{
+   switch (kk) {
+   case s1x3: case s1x4: case s1x5: case s1x6: case s1x8:
+   case s1x10: case s1x12: case s1x14: case s1x16:
+      break;
+   default:
+      return false;
+   }
+
+   const coordrec *cr = setup_attrs[kk].nice_setup_coords;
+   if (!cr)
+      return false;
+
+   int slim = attr::klimit(kk);
+   int picked[MAX_PEOPLE];
+   int n = 0;
+
+   for (int i = 0; i <= slim; i++) {
+      if (thislivemask & (1U << i))
+         picked[n++] = i;
+   }
+   // Require a proper subset of orig_ss (rejects full-setup "everyone disconnected").
+   if (n < 2 || (orig_ss && n > attr::klimit(orig_ss->kind)))
+      return false;
+
+   // Target 1xN setup indexed by dancer count (at most 8 live dancers in a square).
+   static const setup_kind k1xn[] = {
+      nothing, nothing, s1x2, s1x3, s1x4, s1x5, s1x6, nothing, s1x8
+   };
+   setup_kind ink = (n < (int)(sizeof(k1xn) / sizeof(k1xn[0]))) ? k1xn[n] : nothing;
+   if (ink != nothing && build_slice_axis(picked, n, ink, cr->xca, cr->yca, kk, 0, out))
+      return true;
+
+   return false;
+}
+
+
 // This does the various types of "so-and-so do this, perhaps while the others
 // do that" concepts.
 
@@ -8039,6 +8151,11 @@ extern void inner_selective_move(
 
          const select::fixer *fixp =
             select::hash_lookup(kk, thislivemask, allow_phantoms, key, arg2, this_one);
+
+         select::fixer dyn_fixer;
+         if (!fixp && !allow_phantoms && (key & (LOOKUP_DISC | LOOKUP_IGNORE)) &&
+             find_slice_fixer(kk, thislivemask, ss, &dyn_fixer))
+            fixp = &dyn_fixer;
 
          if ((!fixp || (fixp->numsetups & 0xFF) != 1) &&
              this_one->cmd.parseptr &&
