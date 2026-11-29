@@ -5957,21 +5957,53 @@ static bool build_slice_axis(
 }
 
 
-// Find a 1D slice-projection fixer for a subset of a 1xN setup using
-// setup_attrs[kk].nice_setup_coords (west-to-east x order, rot = 0).
+// If picked[0..3] form an axis-aligned 2x2 rectangle, populate *out as an s2x2 fixer
+// (indices = {NW, NE, SE, SW}, rot = 0) and return true.
+static bool build_box_fixer(
+   const int *picked,
+   const int8_t *xs,
+   const int8_t *ys,
+   setup_kind outk,
+   select::fixer *out)
+{
+   int s[4] = {picked[0], picked[1], picked[2], picked[3]};
+   sort_by_coord(s, 4, ys, true);
+
+   // Since s is sorted by y descending, ys[s[1]] == ys[s[2]] rejects all-equal y's.
+   if (ys[s[0]] != ys[s[1]] || ys[s[1]] == ys[s[2]] || ys[s[2]] != ys[s[3]])
+      return false;
+
+   int nw = s[0], ne = s[1], sw = s[2], se = s[3];
+   if (xs[nw] > xs[ne]) { nw = s[1]; ne = s[0]; }
+   if (xs[sw] > xs[se]) { sw = s[3]; se = s[2]; }
+   // Checking xs[nw] == xs[ne] plus vertical alignment implies xs[sw] != xs[se] too.
+   if (xs[nw] == xs[ne] || xs[nw] != xs[sw] || xs[ne] != xs[se])
+      return false;
+
+   *out = select::fixer();
+   out->ink = s2x2;
+   out->outk = outk;
+   out->rot = 0;
+   out->numsetups = 1;
+   out->indices[0] = (int8_t) nw;
+   out->indices[1] = (int8_t) ne;
+   out->indices[2] = (int8_t) se;
+   out->indices[3] = (int8_t) sw;
+   return true;
+}
+
+
+// Find an undistorted slice-projection fixer (collinear 1D line or axis-aligned 2x2
+// rectangle) for thislivemask in setup kk using setup_attrs[kk].nice_setup_coords.
 static bool find_slice_fixer(
    setup_kind kk,
    uint32_t thislivemask,
    const setup *orig_ss,
    select::fixer *out)
 {
-   switch (kk) {
-   case s1x3: case s1x4: case s1x5: case s1x6: case s1x8:
-   case s1x10: case s1x12: case s1x14: case s1x16:
-      break;
-   default:
+   // C1 phantom setups have their own dedicated phantom-triangle/ignore handling.
+   if (kk == s_c1phan)
       return false;
-   }
 
    const coordrec *cr = setup_attrs[kk].nice_setup_coords;
    if (!cr)
@@ -5989,12 +6021,44 @@ static bool find_slice_fixer(
    if (n < 2 || (orig_ss && n > attr::klimit(orig_ss->kind)))
       return false;
 
+   // nicethingqtag uses twin-diamond spacing (x = +/-5 for outside couples).
+   // In quarter-tag (non-diamond) orientation, the outside couples align directly
+   // above/below the inner two of the center wave (x = +/-2).  When a twin-diamond
+   // s_qtag compresses to s2x3, spots 0,2,3,5 are the points and 1,4 are the inset
+   // inner centers rather than a rectangular 2x3 grid.
+   const int8_t *xs = cr->xca;
+   const int8_t *ys = cr->yca;
+   if ((kk == s_qtag || kk == s2x3) && orig_ss && orig_ss->kind == s_qtag) {
+      uint32_t out_dir = (orig_ss->people[0].id1 | orig_ss->people[1].id1 |
+                          orig_ss->people[4].id1 | orig_ss->people[5].id1) & 011;
+      uint32_t ctr_dir = (orig_ss->people[2].id1 | orig_ss->people[3].id1 |
+                          orig_ss->people[6].id1 | orig_ss->people[7].id1) & 011;
+      bool is_diamond_qtag = (out_dir == 001 && ctr_dir == 010);
+      if (kk == s_qtag && !is_diamond_qtag) {
+         static const int8_t qtag_xca[8] = {-2, 2, 6, 2, 2, -2, -6, -2};
+         xs = qtag_xca;
+      }
+      else if (kk == s2x3 && is_diamond_qtag) {
+         static const int8_t dmd2x3_xca[6] = {-5, 0, 5,  5,  0, -5};
+         static const int8_t dmd2x3_yca[6] = { 5, 2, 5, -5, -2, -5};
+         xs = dmd2x3_xca;
+         ys = dmd2x3_yca;
+      }
+   }
+
    // Target 1xN setup indexed by dancer count (at most 8 live dancers in a square).
    static const setup_kind k1xn[] = {
       nothing, nothing, s1x2, s1x3, s1x4, s1x5, s1x6, nothing, s1x8
    };
    setup_kind ink = (n < (int)(sizeof(k1xn) / sizeof(k1xn[0]))) ? k1xn[n] : nothing;
-   if (ink != nothing && build_slice_axis(picked, n, ink, cr->xca, cr->yca, kk, 0, out))
+   if (ink != nothing) {
+      if (build_slice_axis(picked, n, ink, xs, ys, kk, 0, out))
+         return true;
+      if (build_slice_axis(picked, n, ink, ys, xs, kk, 1, out))
+         return true;
+   }
+
+   if (n == 4 && build_box_fixer(picked, xs, ys, kk, out))
       return true;
 
    return false;
@@ -8153,9 +8217,20 @@ extern void inner_selective_move(
             select::hash_lookup(kk, thislivemask, allow_phantoms, key, arg2, this_one);
 
          select::fixer dyn_fixer;
-         if (!fixp && !allow_phantoms && (key & (LOOKUP_DISC | LOOKUP_IGNORE)) &&
-             find_slice_fixer(kk, thislivemask, ss, &dyn_fixer))
-            fixp = &dyn_fixer;
+         if (!fixp && !allow_phantoms && (key & (LOOKUP_DISC | LOOKUP_IGNORE))) {
+            // Preserve the looser-livemask fallbacks below (fx_f2x4far/near,
+            // fx_f4dmdiden).
+            bool loose_fallback =
+               (kk == s2x4 && the_setups[setupcount^1].kind == s2x4 &&
+                (((thislivemask & ~0x0F) == 0 && (otherlivemask & 0x0F) == 0) ||
+                 ((thislivemask & ~0xF0) == 0 && (otherlivemask & 0xF0) == 0))) ||
+               (kk == s4dmd && the_setups[setupcount^1].kind == s1x4 &&
+                (thislivemask & ~0x0F0F) == 0);
+
+            if (!loose_fallback &&
+                find_slice_fixer(kk, thislivemask, ss, &dyn_fixer))
+               fixp = &dyn_fixer;
+         }
 
          if ((!fixp || (fixp->numsetups & 0xFF) != 1) &&
              this_one->cmd.parseptr &&
