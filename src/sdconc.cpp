@@ -5889,6 +5889,93 @@ extern void punt_centers_use_concept(setup *ss, setup *result) THROW_DECL
 
 
 
+static void sort_by_coord(int *arr, int n, const int8_t *coords, bool descending)
+{
+   for (int i = 1; i < n; i++) {
+      int v = arr[i];
+      int j = i - 1;
+      while (j >= 0 && (descending ? (coords[arr[j]] < coords[v])
+                                   : (coords[arr[j]] > coords[v]))) {
+         arr[j + 1] = arr[j];
+         j--;
+      }
+      arr[j + 1] = v;
+   }
+}
+
+
+static setup_kind target_1xn_kind(int n)
+{
+   switch (n) {
+   case 2:  return s1x2;
+   case 3:  return s1x3;
+   case 4:  return s1x4;
+   case 5:  return s1x5;
+   case 6:  return s1x6;
+   case 8:  return s1x8;
+   case 10: return s1x10;
+   case 12: return s1x12;
+   case 14: return s1x14;
+   case 16: return s1x16;
+   default: return nothing;
+   }
+}
+
+
+// Build a 1D slice-projection fixer for a subset of a 1xN setup using
+// setup_attrs[].nice_setup_coords (west-to-east x order, rot = 0).
+static bool find_1xn_slice_fixer(
+   setup_kind kk,
+   uint32_t thislivemask,
+   const setup *orig_ss,
+   select::fixer *out)
+{
+   int slim = attr::klimit(kk);
+   if (target_1xn_kind(slim + 1) != kk)
+      return false;
+
+   const coordrec *cr = setup_attrs[kk].nice_setup_coords;
+   if (!cr)
+      return false;
+
+   int picked[MAX_PEOPLE];
+   int n = 0;
+
+   for (int i = 0; i <= slim; i++) {
+      if (thislivemask & (1U << i))
+         picked[n++] = i;
+   }
+   // Require a proper subset of orig_ss (rejects full-setup "everyone disconnected").
+   if (n < 2 || (orig_ss && n > attr::klimit(orig_ss->kind)))
+      return false;
+
+   setup_kind ink = target_1xn_kind(n);
+   if (ink == nothing)
+      return false;
+
+   const coordrec *dst_cr = setup_attrs[ink].nice_setup_coords;
+   if (!dst_cr)
+      return false;
+
+   int dst[MAX_PEOPLE];
+   for (int i = 0; i < n; i++)
+      dst[i] = i;
+
+   sort_by_coord(picked, n, cr->xca, false);
+   sort_by_coord(dst, n, dst_cr->xca, false);
+
+   *out = select::fixer();
+   out->mykey = select::fx0;
+   out->ink = ink;
+   out->outk = kk;
+   out->rot = 0;
+   out->numsetups = 1;
+   for (int i = 0; i < n; i++)
+      out->indices[dst[i]] = (int8_t) picked[i];
+   return true;
+}
+
+
 // This does the various types of "so-and-so do this, perhaps while the others
 // do that" concepts.
 
@@ -8039,6 +8126,11 @@ extern void inner_selective_move(
 
          const select::fixer *fixp =
             select::hash_lookup(kk, thislivemask, allow_phantoms, key, arg2, this_one);
+
+         select::fixer dyn_fixer;
+         if (!fixp && !allow_phantoms && (key & (LOOKUP_DISC | LOOKUP_IGNORE)) &&
+             find_1xn_slice_fixer(kk, thislivemask, ss, &dyn_fixer))
+            fixp = &dyn_fixer;
 
          if ((!fixp || (fixp->numsetups & 0xFF) != 1) &&
              this_one->cmd.parseptr &&
