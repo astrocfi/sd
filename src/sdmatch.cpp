@@ -29,7 +29,7 @@
 */
 
 #include <string.h> /* for strcpy */
-#include <stdio.h>  /* for sprintf */
+#include <stdio.h>  /* for sscanf */
 #include <ctype.h>  /* for tolower */
 
 // The definition of "matcher_class" is in sdmatch.h, called from sd.h.
@@ -786,9 +786,8 @@ void matcher_initialize()
       }
 
       if (!hash_unique_bucket(selector_hasher, selector_list[i].name)) {
-         char errbuf[255];
-         sprintf(errbuf, "Can't hash selector %d - 1!", i);
-         gg77->iob88.fatal_error_exit(2, errbuf);
+         gg77->iob88.fatal_error_exit(2, to_string("Can't hash selector ", i,
+                                                   " - 1!").c_str());
       }
 
       // Also skip wildcard singular names such as "<anyone>-based triangle".
@@ -796,9 +795,8 @@ void matcher_initialize()
          continue;
 
       if (!hash_unique_bucket(selector_hasher, selector_list[i].sing_name)) {
-         char errbuf[255];
-         sprintf(errbuf, "Can't hash selector %d - 2!", i);
-         gg77->iob88.fatal_error_exit(2, errbuf);
+         gg77->iob88.fatal_error_exit(2, to_string("Can't hash selector ", i,
+                                                   " - 2!").c_str());
       }
    }
 
@@ -815,9 +813,8 @@ void matcher_initialize()
          // of the at sign.  That's OK.
          Cstring tagger_name = get_call_name(tagger_calls[i][ku]);
          if (tagger_name[0] != '@' && !hash_unique_bucket(tagger_hasher, tagger_name)) {
-            char errbuf[255];
-            sprintf(errbuf, "Can't hash tagger %d %d!", i, (int) ku);
-            gg77->iob88.fatal_error_exit(2, errbuf);
+            gg77->iob88.fatal_error_exit(2, to_string("Can't hash tagger ", i,
+                                                      " ", (int) ku, "!").c_str());
          }
       }
    }
