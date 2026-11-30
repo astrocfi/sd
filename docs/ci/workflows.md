@@ -64,6 +64,70 @@ Checks out `sd-regression` with the deploy key, chooses the branch to test
 against, and runs `scripts/run-all-checks.sh --regression`. It takes about
 fifteen minutes. See [The Regression Suite in CI](regression.md).
 
+### Package (Linux)
+
+After the docs job, runs `scripts/package-release.sh` with the manuals that job
+built. The script builds a static Sdtty with `makefile.linux64`, checks that
+it doesn't need any shared libraries, and packs it with `sd_calls.dat`, the
+manuals (every format but PostScript), `README.md`, `LICENSE`, and a short
+`README.txt` into `sd-<version>-linux-x86_64.tar.gz`. It then runs Sdtty from
+the unpacked archive, as a caller would, both on the runner and in a
+`debian:oldstable` container.
+
+For a release tag (`v39.87`) the archive is named for the tag, and the job fails
+unless Sdtty reports the same version. Any other run names it for Sdtty's
+version and the commit (`sd-39.87-1a2b3c4-linux-x86_64.tar.gz`). The archive is
+uploaded as the artifact `release-linux-x86_64`, kept for 14 days, so it can be
+downloaded from any run, including a pull request's.
+
+To build the same archive locally, build the manuals and then package:
+
+```bash
+scripts/build-docs.sh
+scripts/package-release.sh --test-image debian:oldstable
+```
+
+### Release
+
+Runs only for a release tag, or for a test (see
+[Testing the Release Job](#testing-the-release-job)), and only after every other
+job has passed. It downloads the `release-*` artifacts, writes `SHA256SUMS`, and
+attaches them all to a **draft** GitHub Release for the tag, titled "Sd 39.87".
+A maintainer then writes the release notes and publishes it. The job never
+publishes a Release, and it is the only job with permission to write to the
+repository.
+
+If a draft Release for the tag already exists, the job replaces its archives. If
+the Release is already published, the job fails rather than change it.
+
+A tag that starts with `v` but isn't a release tag (`v39.87-rc1`) is tested and
+packaged, but doesn't get a Release.
+
+## Testing the Release Job
+
+The package job runs on every pull request, so its archive can be downloaded
+from the pull request's checks (the run's Summary page, under Artifacts) and
+tried. To try the release job too, without making a release, use either:
+
+- **A label:** add the label `test-release` to a pull request from a branch in
+  this repository, then push to the branch, or close and reopen the pull
+  request. Adding the label alone doesn't start a run.
+- **A manual run** with `test_release` set (see
+  [Running a Workflow by Hand](#running-a-workflow-by-hand)). GitHub offers a
+  manual run only for a workflow that is on the default branch.
+
+The release job then makes a draft Release named
+`test-<branch>-<run number>`, aimed at the branch's last commit. A draft is
+visible only to people with write access, and GitHub creates its tag only when
+it is published, so nothing public appears; the job fails if a tag was created
+all the same. Look it over on the Releases page, then delete it:
+
+```bash
+gh release delete test-39.99-menu-fix-123 --repo astrocfi/sd --yes
+```
+
+Don't publish a test Release: that would create its tag.
+
 ## The `sd-regression` Workflow
 
 It has two jobs:
@@ -79,12 +143,13 @@ It has two jobs:
 ## Running a Workflow by Hand
 
 On the Actions tab, choose "Run Tests" and "Run workflow", and pick the branch.
-Each workflow takes one optional input, the ref of the other repository to test
-against:
+Each workflow takes an optional input, the ref of the other repository to test
+against, and `sd`'s also takes `test_release`:
 
 | Repository | Input | Default |
 |---|---|---|
 | `sd` | `regression_ref` | the `sd-regression` branch with the same name, else `main` |
+| `sd` | `test_release` | off; on makes a test draft Release (see [Testing the Release Job](#testing-the-release-job)) |
 | `sd-regression` | `sd_ref` | the `sd` branch with the same name, else `main` |
 
 The same run from the command line:
