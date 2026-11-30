@@ -976,22 +976,22 @@ extern void normalize_concentric(
                i1p->swap_people(1, 3);
             }
 
-            if (!(i0p->people[0].id3 | i0p->people[1].id3)) {
+            if (!(i0p->people[0].id1 | i0p->people[1].id1)) {
                i0p->swap_people(2, 1);
                i0p->swap_people(3, 0);
             }
-            else if (!(i0p->people[3].id3 | i0p->people[0].id3)) {
+            else if (!(i0p->people[3].id1 | i0p->people[0].id1)) {
                i0p->swap_people(1, 0);
                i0p->swap_people(2, 1);
             }
-            else if (!(i0p->people[3].id3 | i0p->people[1].id3)) {
+            else if (!(i0p->people[3].id1 | i0p->people[1].id1)) {
                i0p->swap_people(2, 1);
             }
-            else if (!(i0p->people[2].id3 | i0p->people[0].id3)) {
+            else if (!(i0p->people[2].id1 | i0p->people[0].id1)) {
                i0p->swap_people(1, 0);
                i0p->swap_people(3, 1);
             }
-            else if (!(i0p->people[2].id3 | i0p->people[1].id3)) {
+            else if (!(i0p->people[2].id1 | i0p->people[1].id1)) {
                i0p->swap_people(3, 1);
             }
          }
