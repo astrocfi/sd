@@ -55,8 +55,8 @@ package_readme_platform() {
 Sd $SD_VERSION for macOS (Apple silicon and Intel)
 
 Sd is a square dance caller's helper. This archive holds Sdtty, the version
-that runs in a terminal, ready to run on macOS $MACOSX_DEPLOYMENT_TARGET or later, on any
-Mac. It doesn't need anything else installed.
+that runs in a terminal, ready to run on any Mac with macOS
+$MACOSX_DEPLOYMENT_TARGET or later. It doesn't need anything else installed.
 EOF
 }
 
