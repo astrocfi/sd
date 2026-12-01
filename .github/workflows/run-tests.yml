@@ -19,6 +19,23 @@
 # publish. A manual run with test_release, or a pull request
 # labeled test-release, makes a draft Release under a test name instead, to try
 # the release job from a work branch (see docs/ci/workflows.md).
+#
+# The release jobs belong in this workflow, despite its name, because a Release
+# must ship exactly what was tested:
+#
+# - In one workflow, the release job can wait for every test job (needs), and
+#   attach the very archives that the package jobs built and tested, from this
+#   run's artifacts. A separate workflow would build its own.
+# - A separate workflow can't wait for this one's jobs except through
+#   workflow_run, and GitHub always runs the copy of such a workflow on main,
+#   so it couldn't be tried from a work branch. Nor can it start when a draft
+#   Release is made: GitHub sends no release events for drafts.
+# - The release job is skipped on every run but a release tag or a test, so
+#   it costs ordinary runs nothing.
+#
+# The file keeps its name because GitHub identifies a workflow by its path:
+# renaming it would start a new workflow on the Actions tab, apart from the
+# history of this one, and break the links and commands that name it.
 name: Run Tests
 
 on:
@@ -197,6 +214,9 @@ jobs:
       - name: Run the regression suite
         run: sd/scripts/run-all-checks.sh --regression --sequential
 
+  # The package jobs run on every run, not only for a release, so that a change
+  # that breaks packaging fails its pull request, and so that the release job
+  # attaches archives that were built and tested in the same run.
   package-linux:
     name: Package (Linux)
     needs: docs
@@ -265,6 +285,8 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # Here rather than in a workflow of its own, so that it waits for every test
+  # job and attaches the archives this run tested (see the top of this file).
   release:
     name: Release
     needs: [lint, build, docs, regression, package-linux, package-mac]
