@@ -64,27 +64,43 @@ Checks out `sd-regression` with the deploy key, chooses the branch to test
 against, and runs `scripts/run-all-checks.sh --regression`. It takes about
 fifteen minutes. See [The Regression Suite in CI](regression.md).
 
-### Package (Linux)
+### Package (Linux) and Package (Mac)
 
-After the docs job, runs `scripts/package-release.sh` with the manuals that job
-built. The script builds a static Sdtty with `makefile.linux64`, checks that
-it doesn't need any shared libraries, and packs it with `sd_calls.dat`, the
-manuals (every format but PostScript), `README.md`, `LICENSE`, and a short
-`README.txt` into `sd-<version>-linux-x86_64.tar.gz`. It then runs Sdtty from
-the unpacked archive, as a caller would, both on the runner and in a
-`debian:oldstable` container.
+After the docs job, each runs a package script with the manuals that job built.
+The script builds Sdtty and packs it with `sd_calls.dat`, the manuals (every
+format but PostScript), `README.md`, `LICENSE`, and a short `README.txt`. It
+then runs Sdtty from the unpacked archive, as a caller would. The two scripts
+share `scripts/package-lib.sh`.
 
-For a release tag (`v39.87`) the archive is named for the tag, and the job fails
-unless Sdtty reports the same version. Any other run names it for Sdtty's
-version and the commit (`sd-39.87-1a2b3c4-linux-x86_64.tar.gz`). The archive is
-uploaded as the artifact `release-linux-x86_64`, kept for 14 days, so it can be
-downloaded from any run, including a pull request's.
+| Job | Script | Archive | Runs Sdtty |
+|---|---|---|---|
+| Package (Linux) | `scripts/package-linux.sh` | `sd-<version>-linux-x86_64.tar.gz` | on the runner, and in a `debian:oldstable` container |
+| Package (Mac) | `scripts/package-mac.sh` | `sd-<version>-macos-universal.tar.gz` | on the runner, as Apple silicon, and as Intel if the runner has Rosetta |
 
-To build the same archive locally, build the manuals and then package:
+- **Linux:** a static binary built with `makefile.linux64`. The script checks
+  that it doesn't need any shared libraries, so it runs on any x86-64
+  distribution.
+- **Mac:** a universal binary for Apple silicon and Intel, built with
+  `makefile.mac`, for macOS 11 or later. The script checks both architectures,
+  the minimum macOS version, and that it needs only libraries that are part of
+  macOS. When it can run the Intel half, it also checks that the Intel
+  `mkcalls` writes the same `sd_calls.dat`. The binary isn't signed or
+  notarized, so a caller who downloads it with a web browser has to clear
+  macOS's download flag before running it (see the archive's `README.txt`).
+
+For a release tag (`v39.87`) the archives are named for the tag, and the jobs
+fail unless Sdtty reports the same version. Any other run names them for
+Sdtty's version and the commit (`sd-39.87-1a2b3c4-linux-x86_64.tar.gz`). They
+are uploaded as the artifacts `release-linux-x86_64` and
+`release-macos-universal`, kept for 14 days, so they can be downloaded from any
+run, including a pull request's.
+
+To build an archive locally, build the manuals and then run the package script
+for the system you're on:
 
 ```bash
 scripts/build-docs.sh
-scripts/package-release.sh --test-image debian:oldstable
+scripts/package-linux.sh --test-image debian:oldstable
 ```
 
 ### Release

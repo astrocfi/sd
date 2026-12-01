@@ -12,10 +12,11 @@
 # built (scripts/companion-ref.sh). This repository's logs are public, so the
 # job reports failing tests by name only.
 #
-# Every run also packages the Linux release archive (scripts/package-release.sh)
-# and keeps it as an artifact. For a release tag (v39.87), once every other job
-# has passed, the release job attaches it to a draft GitHub Release for a
-# maintainer to publish. A manual run with test_release, or a pull request
+# Every run also packages the Linux and Mac release archives
+# (scripts/package-linux.sh and scripts/package-mac.sh) and keeps them as
+# artifacts. For a release tag (v39.87), once every other job has passed, the
+# release job attaches them to a draft GitHub Release for a maintainer to
+# publish. A manual run with test_release, or a pull request
 # labeled test-release, makes a draft Release under a test name instead, to try
 # the release job from a work branch (see docs/ci/workflows.md).
 name: Run Tests
@@ -217,7 +218,7 @@ jobs:
           if [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+$ ]]; then
             tag_args=(--tag "$GITHUB_REF_NAME")
           fi
-          scripts/package-release.sh --manuals .build/docs/output "${tag_args[@]}" \
+          scripts/package-linux.sh --manuals .build/docs/output "${tag_args[@]}" \
             --test-image debian:oldstable
 
       - name: Upload the archive
@@ -228,9 +229,45 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  package-mac:
+    name: Package (Mac)
+    needs: docs
+    # An Apple silicon runner. If it has Rosetta, the script tests the Intel
+    # half of the universal binary too.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The scripts need bash 4 or later; macOS ships bash 3.2.
+      - name: Install bash
+        run: brew install bash
+
+      - name: Download the manuals
+        uses: actions/download-artifact@v5
+        with:
+          name: manuals
+          path: .build/docs/output
+
+      # Named like the Linux archive (see package-linux).
+      - name: Build and package Sdtty for both architectures
+        run: |
+          tag_args=()
+          if [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+$ ]]; then
+            tag_args=(--tag "$GITHUB_REF_NAME")
+          fi
+          scripts/package-mac.sh --manuals .build/docs/output "${tag_args[@]}"
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-universal
+          path: .build/release/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
   release:
     name: Release
-    needs: [lint, build, docs, regression, package-linux]
+    needs: [lint, build, docs, regression, package-linux, package-mac]
     # A release tag, or a test: a manual run with test_release, or a pull
     # request from this repository labeled test-release.
     if: >-
