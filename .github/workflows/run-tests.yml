@@ -32,10 +32,6 @@
 #   Release is made: GitHub sends no release events for drafts.
 # - The release job is skipped on every run but a release tag or a test, so
 #   it costs ordinary runs nothing.
-#
-# The file keeps its name because GitHub identifies a workflow by its path:
-# renaming it would start a new workflow on the Actions tab, apart from the
-# history of this one, and break the links and commands that name it.
 name: Run Tests
 
 on:
