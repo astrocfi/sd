@@ -148,8 +148,8 @@ cleanup::
 	-rm *.o libsdlib.a
 
 savesource::
-	-rm ../sddoc/sd_source.zip
-	zip ../sddoc/sd_source $(SDLIB_OBJS:.o=.cpp) $(SDTTY_OBJS:.o=.cpp) \
+	-rm ../../sd/doc/sd_source.zip
+	zip ../../sd/doc/sd_source $(SDLIB_OBJS:.o=.cpp) $(SDTTY_OBJS:.o=.cpp) \
                $(SD_OBJS:.o=.cpp) $(MKCALLS_OBJS:.o=.cpp) $(HFILES) \
                sd.rc sdtty.rc sdui-ttu.cpp $(ICONS) $(SHORTCUTS) $(EXTRAFILES) \
                sd.bmp $(MAKEFILES) sd_calls.txt db_doc.txt COPYING.txt

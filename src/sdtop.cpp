@@ -1386,10 +1386,6 @@ void setup::touch_or_rear_back(
    if ((tptr->forbidden_elongation & 0x80) && (cmd.cmd_misc_flags & CMD_MISC__PHANTOMS))
       return;
 
-   if ((tptr->forbidden_elongation & 0x100) && (cmd.cmd_misc3_flags & CMD_MISC3__DOING_ENDS) &&
-       (cmd.prior_elongation_bits & 1))    // actually, check against real facing directions?
-      fail("People are too far away to work with each other on this call.");
-
    if ((tptr->forbidden_elongation & 4) && (cmd.cmd_misc3_flags & CMD_MISC3__DOING_ENDS))
       cmd.prior_elongation_bits =
          (cmd.prior_elongation_bits & (~3)) | ((rotation+1) & 3);
