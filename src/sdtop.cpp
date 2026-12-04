@@ -1368,6 +1368,11 @@ void setup::touch_or_rear_back(
 
    found_tptr:
 
+   if ((tptr->forbidden_elongation & 0x100) &&
+       (cmd.cmd_misc3_flags & CMD_MISC3__DOING_ENDS) &&
+       !(cmd.prior_elongation_bits & PRIOR_ELONG_CONC_RULES_CHECK_HORRIBLE))
+      fail("Can't have outsides apply the ocean wave rule without concentric concept.");
+
    // Make sure we alert the user (Hi, Clark!) if we call "Fan the Top" where only
    // the centers would touch.  Case is a starting DPT with ends 1/4 left.
    // People are supposed to step to right hands, but the centers on a Fan the Top
@@ -1385,10 +1390,6 @@ void setup::touch_or_rear_back(
    // would definitely not want to step to a single wave from this 2x4.)
    if ((tptr->forbidden_elongation & 0x80) && (cmd.cmd_misc_flags & CMD_MISC__PHANTOMS))
       return;
-
-   if ((tptr->forbidden_elongation & 0x100) && (cmd.cmd_misc3_flags & CMD_MISC3__DOING_ENDS) &&
-       (cmd.prior_elongation_bits & 1))    // actually, check against real facing directions?
-      fail("People are too far away to work with each other on this call.");
 
    if ((tptr->forbidden_elongation & 4) && (cmd.cmd_misc3_flags & CMD_MISC3__DOING_ENDS))
       cmd.prior_elongation_bits =
