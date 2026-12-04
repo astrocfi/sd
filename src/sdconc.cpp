@@ -4393,6 +4393,7 @@ extern void concentric_move(
    uint32_t localmods1 = crossing ? localmodsin1 : localmodsout1;
 
    // Will only be used if begin_outer_elongation = 1 or 2.
+   // Known benign UBSan shift when begin_outer_elongation is 0; results are unused.
    uint32_t elongshift = 3*(begin_outer_elongation - 1);    // So this will be 0 or 3.
    uint32_t linesfailbit = 1 << elongshift;                 // And these will be 1 or 8.
    uint32_t columnsfailbit = 8 >> elongshift;
