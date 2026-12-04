@@ -11,6 +11,27 @@
 # tests against the sd-regression branch with the same name as the one being
 # built (scripts/companion-ref.sh). This repository's logs are public, so the
 # job reports failing tests by name only.
+#
+# Every run also packages the Linux and Mac release archives
+# (scripts/package-linux.sh and scripts/package-mac.sh) and keeps them as
+# artifacts. For a release tag (v39.87), once every other job has passed, the
+# release job attaches them to a draft GitHub Release for a maintainer to
+# publish. A manual run with test_release, or a pull request
+# labeled test-release, makes a draft Release under a test name instead, to try
+# the release job from a work branch (see docs/ci/workflows.md).
+#
+# The release jobs belong in this workflow, despite its name, because a Release
+# must ship exactly what was tested:
+#
+# - In one workflow, the release job can wait for every test job (needs), and
+#   attach the very archives that the package jobs built and tested, from this
+#   run's artifacts. A separate workflow would build its own.
+# - A separate workflow can't wait for this one's jobs except through
+#   workflow_run, and GitHub always runs the copy of such a workflow on main,
+#   so it couldn't be tried from a work branch. Nor can it start when a draft
+#   Release is made: GitHub sends no release events for drafts.
+# - The release job is skipped on every run but a release tag or a test, so
+#   it costs ordinary runs nothing.
 name: Run Tests
 
 on:
@@ -31,6 +52,13 @@ on:
           branch with the same name, else main)
         required: false
         default: ""
+      test_release:
+        description: >-
+          Also attach the archives to a draft Release under a test name, to
+          try the release job; delete the draft afterward
+        type: boolean
+        required: false
+        default: false
   schedule:
     # Weekly, so that a change in the runner image shows up between releases.
     - cron: "0 6 * * 1"
@@ -181,3 +209,142 @@ jobs:
       # of this public repository can be read by others.
       - name: Run the regression suite
         run: sd/scripts/run-all-checks.sh --regression --sequential
+
+  # The package jobs run on every run, not only for a release, so that a change
+  # that breaks packaging fails its pull request, and so that the release job
+  # attaches archives that were built and tested in the same run.
+  package-linux:
+    name: Package (Linux)
+    needs: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download the manuals
+        uses: actions/download-artifact@v5
+        with:
+          name: manuals
+          path: .build/docs/output
+
+      # A release tag names the archive, and must match Sdtty's version. Any
+      # other run names it for Sdtty's version and the commit.
+      - name: Build and package Sdtty, and run it in an old distribution
+        run: |
+          tag_args=()
+          if [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+$ ]]; then
+            tag_args=(--tag "$GITHUB_REF_NAME")
+          fi
+          scripts/package-linux.sh --manuals .build/docs/output "${tag_args[@]}" \
+            --test-image debian:oldstable
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: .build/release/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  package-mac:
+    name: Package (Mac)
+    needs: docs
+    # An Apple silicon runner. If it has Rosetta, the script tests the Intel
+    # half of the universal binary too.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The scripts need bash 4 or later; macOS ships bash 3.2.
+      - name: Install bash
+        run: brew install bash
+
+      - name: Download the manuals
+        uses: actions/download-artifact@v5
+        with:
+          name: manuals
+          path: .build/docs/output
+
+      # Named like the Linux archive (see package-linux).
+      - name: Build and package Sdtty for both architectures
+        run: |
+          tag_args=()
+          if [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+$ ]]; then
+            tag_args=(--tag "$GITHUB_REF_NAME")
+          fi
+          scripts/package-mac.sh --manuals .build/docs/output "${tag_args[@]}"
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-universal
+          path: .build/release/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  # Here rather than in a workflow of its own, so that it waits for every test
+  # job and attaches the archives this run tested (see the top of this file).
+  release:
+    name: Release
+    needs: [lint, build, docs, regression, package-linux, package-mac]
+    # A release tag, or a test: a manual run with test_release, or a pull
+    # request from this repository labeled test-release.
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.test_release) ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       contains(github.event.pull_request.labels.*.name, 'test-release'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the archives
+        uses: actions/download-artifact@v5
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release
+
+      - name: Write the checksums
+        working-directory: release
+        run: sha256sum -- *.tar.gz > SHA256SUMS && cat SHA256SUMS
+
+      # Always a draft: this job never publishes a Release. A draft is visible
+      # only to people with write access, and GitHub creates its tag only when
+      # it is published, so a test draft leaves nothing public behind.
+      - name: Attach the archives to a draft Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            tag="$GITHUB_REF_NAME"
+            if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+$ ]]; then
+              echo "::notice::$tag is not a release tag (v39.87), so no Release is made."
+              exit 0
+            fi
+            title="Sd ${tag#v}"
+            notes="Built and tested from $tag by run $GITHUB_RUN_NUMBER of the Run Tests workflow. Write the release notes, then publish."
+            if state=$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null); then
+              if [[ "$state" != true ]]; then
+                echo "::error::The Release for $tag is already published; attach the archives from this run's artifacts by hand if they are needed."
+                exit 1
+              fi
+              gh release upload "$tag" release/* --clobber
+            else
+              gh release create "$tag" release/* --draft --verify-tag --title "$title" --notes "$notes"
+            fi
+          else
+            safe=$(printf '%s' "$HEAD_REF" | tr -c 'A-Za-z0-9._-' '-')
+            tag="test-$safe-$GITHUB_RUN_NUMBER"
+            notes="A test of the release job, from $HEAD_REF at ${HEAD_SHA:0:7}, by run $GITHUB_RUN_NUMBER of the Run Tests workflow. Don't publish it; delete it with: gh release delete $tag --yes"
+            gh release create "$tag" release/* --draft --target "$HEAD_SHA" \
+              --title "Test release: $HEAD_REF (run $GITHUB_RUN_NUMBER)" --notes "$notes"
+            if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+              echo "::error::Making the test draft created the tag $tag; delete the draft and the tag."
+              exit 1
+            fi
+          fi
+          echo "::notice::Draft Release $tag: $(gh release view "$tag" --json url --jq .url)"
