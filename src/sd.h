@@ -3793,6 +3793,8 @@ struct coordrec {
       if (index < 0 || index >= 64)
          return -1;
       int place = diagram[index];
+      if (place < 0)
+         return -1;
       // Now check that it's exactly right; no approximations.
       if ((xca[place] != x) || (yca[place] != y))
          return -1;
