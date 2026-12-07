@@ -3779,7 +3779,7 @@ struct coordrec {
       // (I used to literally use graph paper to work these things out.)
       // If it's 1, "magnification" is turned on, for special situations, so the luxury
       // of 4 clicks per perss/truck is lost.
-      // We use the well-known fact that, on a 2-s complement machine, right shift of
+      // We use the well-known fact that, on a 2's complement machine, right shift of
       // any number, positive or negative, rounds toward minus infinity.
       int mag = (xfactor >> 4) & 0xF;
 

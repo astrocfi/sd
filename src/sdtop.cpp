@@ -5144,6 +5144,7 @@ setup::setup(setup_kind k, int r,
 
 extern uint32_t copy_person(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace)
 {
+   if (resultplace < 0 || sourceplace < 0) fail("Internal error 1.");
    resultpeople->people[resultplace] = sourcepeople->people[sourceplace];
    return resultpeople->people[resultplace].id1;
 }
@@ -5151,17 +5152,24 @@ extern uint32_t copy_person(setup *resultpeople, int resultplace, const setup *s
 
 extern uint32_t copy_rot(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace, int rotamount)
 {
-   uint32_t newperson = sourcepeople->people[sourceplace].id1;
-
-   if (newperson) newperson = (newperson + rotamount) & ~064;
-   resultpeople->people[resultplace].id2 = sourcepeople->people[sourceplace].id2;
-   resultpeople->people[resultplace].id3 = sourcepeople->people[sourceplace].id3;
-   return resultpeople->people[resultplace].id1 = newperson;
+   if (resultplace < 0) fail("Internal error 2B.");
+   if (sourceplace >= 0) {
+      uint32_t newperson = sourcepeople->people[sourceplace].id1;
+      if (newperson) newperson = (newperson + rotamount) & ~064;
+      resultpeople->people[resultplace].id2 = sourcepeople->people[sourceplace].id2;
+      resultpeople->people[resultplace].id3 = sourcepeople->people[sourceplace].id3;
+      return resultpeople->people[resultplace].id1 = newperson;
+   }
+   else {
+      // There is no source person.
+      return resultpeople->people[resultplace].id1 = 0;
+   }
 }
 
 
 extern void install_person(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace)
 {
+   if (resultplace < 0 || sourceplace < 0) fail("Internal error 3.");
    uint32_t newperson = sourcepeople->people[sourceplace].id1;
 
    if (resultpeople->people[resultplace].id1 == 0)
@@ -5178,6 +5186,7 @@ extern void install_person(setup *resultpeople, int resultplace, const setup *so
 
 extern void install_rot(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace, int rotamount) THROW_DECL
 {
+   if (sourceplace < 0) fail("Internal error 4A.");
    uint32_t newperson = sourcepeople->people[sourceplace].id1;
 
    if (newperson) {
