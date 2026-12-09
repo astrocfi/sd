@@ -5144,7 +5144,7 @@ setup::setup(setup_kind k, int r,
 
 extern uint32_t copy_person(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace)
 {
-   if (resultplace < 0 || sourceplace < 0) fail("Internal error 1.");
+   if (resultplace < 0 || sourceplace < 0) fail("Internal error: please report this - copy_person.");
    resultpeople->people[resultplace] = sourcepeople->people[sourceplace];
    return resultpeople->people[resultplace].id1;
 }
@@ -5152,7 +5152,7 @@ extern uint32_t copy_person(setup *resultpeople, int resultplace, const setup *s
 
 extern uint32_t copy_rot(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace, int rotamount)
 {
-   if (resultplace < 0) fail("Internal error 2B.");
+   if (resultplace < 0) fail("Internal error: please report this - copy_rot.");
    if (sourceplace >= 0) {
       uint32_t newperson = sourcepeople->people[sourceplace].id1;
       if (newperson) newperson = (newperson + rotamount) & ~064;
@@ -5162,14 +5162,15 @@ extern uint32_t copy_rot(setup *resultpeople, int resultplace, const setup *sour
    }
    else {
       // There is no source person.
-      return resultpeople->people[resultplace].id1 = 0;
+      resultpeople->clear_person(resultplace);
+      return 0;
    }
 }
 
 
 extern void install_person(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace)
 {
-   if (resultplace < 0 || sourceplace < 0) fail("Internal error 3.");
+   if (resultplace < 0 || sourceplace < 0) fail("Internal error: please report this - install_person.");
    uint32_t newperson = sourcepeople->people[sourceplace].id1;
 
    if (resultpeople->people[resultplace].id1 == 0)
@@ -5186,7 +5187,7 @@ extern void install_person(setup *resultpeople, int resultplace, const setup *so
 
 extern void install_rot(setup *resultpeople, int resultplace, const setup *sourcepeople, int sourceplace, int rotamount) THROW_DECL
 {
-   if (sourceplace < 0) fail("Internal error 4A.");
+   if (sourceplace < 0) fail("Internal error: please report this - install_rot.");
    uint32_t newperson = sourcepeople->people[sourceplace].id1;
 
    if (newperson) {
