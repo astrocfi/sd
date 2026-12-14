@@ -6955,7 +6955,7 @@ static const coordrec nicethinghqtag = {s_hqtag, 0x23,   // "true" coordinates
       -1, -1, -1, -1, -1, -1, -1, -1,
       -1, -1, -1, -1, -1, -1, -1, -1}};
 
-static const coordrec thing2stars = {s_2stars, 0x23,       /* "fudged" coordinates */
+static const coordrec thing2stars = {s_2stars, 0x23,       // "fudged" coordinates
    { -4,   5,   7,   2,   4,  -5,  -7,  -2},
    {  5,   5,   0,   0,  -5,  -5,   0,   0}, {
       -1, -1, -1, -1, -1, -1, -1, -1,
@@ -6967,7 +6967,7 @@ static const coordrec thing2stars = {s_2stars, 0x23,       /* "fudged" coordinat
       -1, -1, -1, -1, -1, -1, -1, -1,
       -1, -1, -1, -1, -1, -1, -1, -1}};
 
-static const coordrec nicething2stars = {s_2stars, 0x23,   /* "true" coordinates */
+static const coordrec nicething2stars = {s_2stars, 0x23,   // "true" coordinates
    { -5,   5,   7,   2,   5,  -5,  -7,  -2},
    {  5,   5,   0,   0,  -5,  -5,   0,   0}, {
       -1, -1, -1, -1, -1, -1, -1, -1,
@@ -6979,7 +6979,7 @@ static const coordrec nicething2stars = {s_2stars, 0x23,   /* "true" coordinates
       -1, -1, -1, -1, -1, -1, -1, -1,
       -1, -1, -1, -1, -1, -1, -1, -1}};
 
-static const coordrec thingptpd = {s_ptpd, 0x23,       /* "fudged" coordinates */
+static const coordrec thingptpd = {s_ptpd, 0x23,           // "fudged" coordinates
    { -9,  -5,  -2,  -5,   9,   5,   2,   5},
    {  0,   2,   0,  -2,   0,  -2,   0,   2}, {
       -1, -1, -1, -1, -1, -1, -1, -1,
@@ -6991,7 +6991,7 @@ static const coordrec thingptpd = {s_ptpd, 0x23,       /* "fudged" coordinates *
       -1, -1, -1, -1, -1, -1, -1, -1,
       -1, -1, -1, -1, -1, -1, -1, -1}};
 
-static const coordrec nicethingptpd = {s_ptpd, 0x23,       /* "true" coordinates */
+static const coordrec nicethingptpd = {s_ptpd, 0x23,       // "true" coordinates 
    {-10,  -6,  -2,  -6,  10,   6,   2,   6},
    {  0,   2,   0,  -2,   0,  -2,   0,   2}, {
       -1, -1, -1, -1, -1, -1, -1, -1,

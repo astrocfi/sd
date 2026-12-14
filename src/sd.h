@@ -3774,17 +3774,37 @@ struct ctr_end_mask_rec {
 struct coordrec {
    int get_index_from_coords(int x, int y) const
    {
+      // The 0xF0 field of xfactor gives the geometrical calibration.  Normally it's
+      // 2, meaning that a press/truck matrix position is 4 clicks on the graph paper.
+      // (I used to literally use graph paper to work these things out.)
+      // If it's 1, "magnification" is turned on, for special situations, so the luxury
+      // of 4 clicks per press/truck is lost.
+      // We use the well-known fact that, on a 2's complement machine, right shift of
+      // any number, positive or negative, rounds toward minus infinity.
       int mag = (xfactor >> 4) & 0xF;
-      int place = diagram[32 - (1 << ((xfactor&0xF)-1)) - ((y >> mag) << (xfactor&0xF)) + (x >> mag)];
-      if (place < 0 || (xca[place] != x) || (yca[place] != y))
+
+      // The low hex digit gives the rasterization of the diagram.  It's usually 3, so
+      // that the diagram is considered an 8x8 array.  Sometimes it's 4, so that the
+      // diagram is 16x4.
+      int index = 32 - (1 << ((xfactor&0xF)-1)) - ((y >> mag) << (xfactor&0xF)) + (x >> mag);
+
+      // Index is now supposed to be linearized across the diagram, between 0 and 63 inclusive.
+      // Excessive pressing and trucking might exceed those bounds.
+      if (index < 0 || index >= 64)
+         return -1;
+      int place = diagram[index];
+      if (place < 0)
+         return -1;
+      // Now check that it's exactly right; no approximations.
+      if ((xca[place] != x) || (yca[place] != y))
          return -1;
       return place;
    }
 
    setup_kind result_kind;
 
-   // The 0x100 bit means this has no picture, and people are found by brute-force
-   // search through xca and yca.
+   // The 0x100 bit in xfactor means this has no picture, and people are found by
+   // brute-force search through xca and yca.
    //
    // Some cases of unwinding matrix calls from x/y coordinates don't work well because
    // things can't be placed consistently in the picture.  In the past this was

@@ -5434,6 +5434,14 @@ call "spin the windmill, outsides @m" a2
 call "@0 the windmill, outsides @m" c1
             sequence_starter fractal_is_inherited gen_sting_is_inherited
    maybesingleconc ctr_any_windmill [inherit_fractal inherit_gensting] nullsecond [mandatory_secondary_call]
+            gen_sting_is_inherited
+   seq nullcall [mandatory_anycall]
+   seq plainwindmillany []
+
+call "_plain windmill anything, outsides @m" dontshow tag plainwindmillany 
+            fractal_is_inherited gen_sting_is_inherited
+   maybesingleconc cast_off_n4_with_warn [inherit_fractal inherit_gensting insert_number 3]
+                   nullsecond [mandatory_secondary_call]
 
 // This call is somewhat ambiguous, and has been declared "obsolete" in Ceder Chest.
 call "rotary spin the windmill" c2
