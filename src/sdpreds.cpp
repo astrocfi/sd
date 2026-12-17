@@ -1171,6 +1171,62 @@ extern bool selectp(const setup *ss, int place, int allow_some /*= 0*/) THROW_DE
 
       break;
 
+   case selector_leftwing:
+      switch (ss->kind) {
+      case sdmd: case s_star:
+         return (pid1 & 3) == place;
+      case s_hrglass:
+         if ((place & 2) == 0) {
+            // box
+            thing_to_test = 0x9C63 >> (((place >= 4) ? (place-2) : place) << 2);
+            return ((thing_to_test >> (pid1 & 3)) & 1) != 0;
+         }
+         else {
+            // diamond
+            int blah = ((place >> 1) + 3 - place);
+            return (pid1 & 3) == (blah & 3);
+         }
+      case s_galaxy:
+         if ((place & 1) == 0)
+            // star
+            return (pid1 & 3) == (place >> 1);
+         else {
+            // box
+            thing_to_test = 0x9C63 >> ((place-1) << 1);
+            return ((thing_to_test >> (pid1 & 3)) & 1) != 0;
+         }
+      }
+
+      fail("Can't do this concept in this setup.");
+
+   case selector_rightwing:
+      switch (ss->kind) {
+      case sdmd: case s_star:
+         return (pid1 & 3) == (place ^ 2);
+      case s_hrglass:
+         if ((place & 2) == 0) {
+            // box
+            thing_to_test = 0x639C >> (((place >= 4) ? (place-2) : place) << 2);
+            return ((thing_to_test >> (pid1 & 3)) & 1) != 0;
+         }
+         else {
+            // diamond
+            int blah = ((place >> 1) + 3 - place);
+            return (pid1 & 3) == ((blah & 3) ^ 2);
+         }
+      case s_galaxy:
+         if ((place & 1) == 0)
+            // star
+            return (pid1 & 3) == ((place >> 1) ^ 2);
+         else {
+            // box
+            thing_to_test = 0x639C >> ((place-1) << 1);
+            return ((thing_to_test >> (pid1 & 3)) & 1) != 0;
+         }
+      }
+
+      fail("Can't do this concept in this setup.");
+
    default:
       fail("INTERNAL ERROR - selector failed to get initialized.");
    }
