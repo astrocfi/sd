@@ -10,6 +10,11 @@
 
 @unnumberedsec How can I use the new @strong{mainstream} and @strong{plus} lists?
 
+The new @strong{mainstream} and @strong{plus} programs are now
+recognized naturally.  But there was some temporary treatment of the
+tranisitionary programs for a while, as described below.  The new
+@strong{mainstream26} and @strong{plus26} no longer exist in Sd.
+
 Two new programs were temporarily added to Sd in early 2026 to handle the
 ``Transitionary Implementation Phase of the Program Policy'' (TIPPP).
 These programs, as per a vote in Callerlab, went into effect in
@@ -79,14 +84,20 @@ programs, and the transitional programs were removed.  The calls in the first
 list above are supported at mainstream.  The calls in the second
 list above are supported at plus.
 
+@unnumberedsec How can I do things like @strong{press}, @strong{truck},
+and @strong{curve} in 1/4 tag spots or hourglasses?
+
+Sd deliberately prevents those actions to prevent misuse, since
+individual dancer positions in these setups is imprecise.  To
+override that, give the @strong{3x4 matrix] concept.
+
 @unnumberedsec How does the stuff for calling just to two couples work?
 
 Give @strong{two couples only} as the starting command, instead of the
 more common things like @strong{heads start}.  You will be given a
 4-dancer setup (facing couples) as though they are the heads of a
-square.  You can call 4-person material at this point.  If you go
-into a wave and call @strong{motivate}, you will be told that it's
-illegal.
+square.  You can call 4-person material at this point.  If you go into
+a wave and call @strong{motivate}, you will be told that it's illegal.
 
 You can go into larger setups at any time.  The most common way is
 with an @strong{assume} operation.  The setup will be expanded to the

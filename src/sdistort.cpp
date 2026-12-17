@@ -4219,12 +4219,29 @@ void do_concept_wing(
       rstuff = 3;
    }
 
+   // We allow these three setups, with special handling, even though they
+   // don't follow the usual rules for matrix position.  We use a loose
+   // definition of starting in a miniwave of this or that handedness.
+   if (ss->kind == sdmd || ss->kind == s_star ||
+       ss->kind == s_hrglass || ss->kind == s_galaxy) rstuff += 5;
+
    // rstuff is:
    // 0 - right wing
    // 1 - left wing
    // 2 - mystic wing
    // 3 - invert mystic wing
    // 4 - other wing
+   // 5 - right wing, special for dmd etc.
+   // 6 - left wing, special for dmd etc.
+
+   static selector_kind wing_sel_table[] = {
+      selector_belles,
+      selector_beaus,
+      selector_mysticbelles,
+      selector_mysticbeaus,
+      selector_all,
+      selector_rightwing,
+      selector_leftwing, };
 
    if (ss->cmd.cmd_misc3_flags & CMD_MISC3__META_NOCMD)
       warn(warn__meta_on_xconc);
@@ -4232,11 +4249,11 @@ void do_concept_wing(
    int i;
    ss->update_id_bits();
 
-   setup normal = *ss;
-   setup winged = *ss;
+   setup wrongwinged = *ss;  // People who are incorrectly winged and need to alide over.
+   setup normal = *ss;  // The others.
 
+   wrongwinged.clear_people();
    normal.clear_people();
-   winged.clear_people();
 
    int sizem1 = attr::slimit(ss);
    const coordrec *coordptr = setup_attrs[ss->kind].nice_setup_coords;
@@ -4245,18 +4262,11 @@ void do_concept_wing(
 
    int all_people = 0;
    int normal_people = 0;
-   int winged_people = 0;
-
-   static selector_kind wing_sel_table[] = {
-      selector_belles,
-      selector_beaus,
-      selector_mysticbelles,
-      selector_mysticbeaus,
-      selector_all};
+   int wrongwinged_people = 0;
 
    who_list saved_selector = current_options.who;
 
-   // We scan twice -- the first time we put the normal and winged people
+   // We scan twice -- the first time we put the normal and wrongwinged people
    // into the setup in which they belong.  The second time, we try to
    // put them in the other setup also.  For the simple cases, we will
    // succeed with everyone in both scans, and both setups will contain
@@ -4268,23 +4278,63 @@ void do_concept_wing(
          if (this_id1) {
             if (!pass2) all_people++;
             current_options.who.who[0] = wing_sel_table[rstuff];
+
+            // Find out whether this person is incorrectly "winged":
+            // Right wing: is this person in a left-handed miniwave, that is,
+            // a belle?  Left wing: is this person in a right-handed miniwave?
+
             if (selectp(ss, i)) {
-               int x = coordptr->xca[i];
-               int y = coordptr->yca[i];
+               // Person is incorrectly winged; needs to go into
+               // the "wrongwinged" setup on pass 1.
 
-               current_options.who.who[0] = selector_belles;
-               int shift = selectp(ss, i) ? -4 : 4;
+               int place;
 
-               switch (this_id1 & 3) {
-               case 0: x += shift; break;
-               case 1: y -= shift; break;
-               case 2: x -= shift; break;
-               case 3: y += shift; break;
+               if (rstuff >= 5) {
+                  // We know it's one of these four.
+                  switch (ss->kind) {
+                  case sdmd: case s_star:
+                     place = i^2;   // New place is opposite in the diamond.
+                     break;
+                  case s_hrglass:
+                     if ((i & 2) == 0) {
+                        // box
+                        place = ((this_id1 & 1) != 0) ? i^5 : i^1;
+                     }
+                     else {
+                        // diamond
+                        place = i^4;   // New place is opposite position in ctr dmd.
+                     }
+                     break;
+                  case s_galaxy:
+                     if ((i & 1) == 0)
+                        place = i^4;   // New place is opposite galaxy point.
+                     else
+                        place = ((this_id1 & 1) != 0) ? 8-i : i^2;
+                     break;
+                  }
                }
+               else {
+                  int x = coordptr->xca[i];
+                  int y = coordptr->yca[i];
 
-               int place = coordptr->get_index_from_coords(x, y);
-               if (place < 0)
-                  fail("Can't do this.");
+                  current_options.who.who[0] = selector_belles;
+                  int shift = selectp(ss, i) ? -4 : 4;
+
+                  // Find out how to move this incorrectly winged person to get him
+                  // into the right place.  This depends on the setup being the standard
+                  // "matrix-positions-have-delta-equals-4" arrangement.  If not, the
+                  // "place" code below will fail.
+                  switch (this_id1 & 3) {
+                  case 0: x += shift; break;
+                  case 1: y -= shift; break;
+                  case 2: x -= shift; break;
+                  case 3: y += shift; break;
+                  }
+
+                  place = coordptr->get_index_from_coords(x, y);
+                  if (place < 0)
+                     fail("Can't do this.");
+               }
 
                if (pass2) {
                   if (!normal.people[place].id1) {
@@ -4293,15 +4343,15 @@ void do_concept_wing(
                   }
                }
                else {
-                  winged_people++;
-                  copy_person(&winged, place, ss, i);
+                  wrongwinged_people++;
+                  copy_person(&wrongwinged, place, ss, i);
                }
             }
             else {
                if (pass2) {
-                  if (!winged.people[i].id1) {
-                     winged_people++;
-                     copy_person(&winged, i, ss, i);
+                  if (!wrongwinged.people[i].id1) {
+                     wrongwinged_people++;
+                     copy_person(&wrongwinged, i, ss, i);
                   }
                }
                else {
@@ -4339,27 +4389,27 @@ void do_concept_wing(
    catch(error_flag_type) {
    }
 
-   // We need to use the winged people.
+   // We need to use the wrongwinged people.
 
    try {
-      winged.update_id_bits();
-      move(&winged, false, &the_results[1]);
+      wrongwinged.update_id_bits();
+      move(&wrongwinged, false, &the_results[1]);
    }
    catch(error_flag_type) {
       fail("Can't do this.");
    }
 
    if (!normal_was_ok) {
-      // The winged people are OK, but, since the normal people failed, the winged
+      // The wrongwinged people are OK, but, since the normal people failed, the wrongwinged
       // people are all we have.  Be sure they include everyone.
-      if (all_people == winged_people) {
+      if (all_people == wrongwinged_people) {
          *result = the_results[1];
          return;
       }
       fail("Can't do this.");
    }
 
-   // The normal and winged people are both OK, and need to be merged.
+   // The normal and wrongwinged people are both OK, and need to be merged.
 
    the_results[1].result_flags = get_multiple_parallel_resultflags(the_results, 2);
 
@@ -4391,7 +4441,7 @@ void do_concept_wing(
    // of the people into the two setups.  (Maybe we can do better,
    // but we can't do better just now.)  Then merge them in the usual way.
 
-   if (all_people != normal_people+winged_people)
+   if (all_people != normal_people+wrongwinged_people)
       fail("Can't do this.");
 
    merge_table::merge_setups(&the_results[0], merge_after_dyp, &the_results[1]);

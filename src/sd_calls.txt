@@ -5311,9 +5311,9 @@ call "central spin the windmill" c3a tag ctrwindmill
    seq cast_off_n4_with_warn [inherit_fractal inherit_gensting insert_number 3]
 
 call "_centers @0 the windmill" dontshow tag ctr_any_windmill
-            fractal_is_inherited gen_sting_is_inherited
+            yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
    seq nullcall [mandatory_anycall]
-   seq cast_off_n4_with_warn [inherit_fractal inherit_gensting insert_number 3]
+   seq cast_off_n4_with_warn [inherit_fractal inherit_yoyo inherit_gensting insert_number 3]
 
 call "_outsides face @h" dontshow tag set_windmill_direction
    maybesingleconc nullcall [] quarter_maybe [endscando]
@@ -5324,8 +5324,8 @@ call "_finish spin the windmill, circ @9" dontshow tag finish_windmill
                    circ_n_times [conc_demand_lines conc_force_lines endscando]
 
 call "_finish @0 the windmill, circ @9" dontshow tag finish_any_windmill
-            neednumber fractal_is_inherited gen_sting_is_inherited
-   maybesingleconc ctr_any_windmill [inherit_fractal inherit_gensting]
+            neednumber yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
+   maybesingleconc ctr_any_windmill [inherit_yoyo inherit_fractal inherit_gensting]
                    circ_n_times [conc_demand_lines conc_force_lines endscando]
 
 call "_finish nothing the windmill, circ @9" dontshow tag finish_nothing_windmill
@@ -5339,8 +5339,8 @@ call "_finish spin the windmill, circ @9-1/2" dontshow tag finish_windmill_and_a
                    circ_n_times_and_a_half [conc_demand_lines conc_force_lines endscando]
 
 call "_finish @0 the windmill, circ @9-1/2" dontshow tag finish_any_windmill_and_a_half
-            neednumber fractal_is_inherited gen_sting_is_inherited
-   maybesingleconc ctr_any_windmill [inherit_fractal inherit_gensting]
+            neednumber yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
+   maybesingleconc ctr_any_windmill [inherit_yoyo inherit_fractal inherit_gensting]
                    circ_n_times_and_a_half [conc_demand_lines conc_force_lines endscando]
 
 call "_finish nothing the windmill, circ @9-1/2" dontshow tag finish_nothing_windmill_and_a_half
@@ -5359,9 +5359,9 @@ call "spin the windmill, outsides go as you are" a2
 
 call "@0 the windmill, outsides @h" c1
    // This one if the <anything> is a 4-person call for the centers.
-            sequence_starter fractal_is_inherited gen_sting_is_inherited
+            sequence_starter yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
    seq set_windmill_direction []
-   seq finish_any_windmill [inherit_fractal inherit_gensting insert_number 2]
+   seq finish_any_windmill [inherit_yoyo inherit_fractal inherit_gensting insert_number 2]
    // This one if the <anything> is an 8-person call.
             sequence_starter fractal_is_inherited gen_sting_is_inherited
    seq nullcall [mandatory_anycall]
@@ -5432,13 +5432,13 @@ call "spin the windmill, outsides @m" a2
                    nullsecond [mandatory_secondary_call]
 
 call "@0 the windmill, outsides @m" c1
-            sequence_starter fractal_is_inherited gen_sting_is_inherited
-   maybesingleconc ctr_any_windmill [inherit_fractal inherit_gensting] nullsecond [mandatory_secondary_call]
-            gen_sting_is_inherited
+            sequence_starter yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
+   maybesingleconc ctr_any_windmill [inherit_yoyo inherit_fractal inherit_gensting] nullsecond [mandatory_secondary_call]
+            fractal_is_inherited gen_sting_is_inherited
    seq nullcall [mandatory_anycall]
-   seq plainwindmillany []
+   seq plainwindmillany [inherit_fractal inherit_gensting]
 
-call "_plain windmill anything, outsides @m" dontshow tag plainwindmillany 
+call "_plain windmill anything, outsides @m" dontshow tag plainwindmillany
             fractal_is_inherited gen_sting_is_inherited
    maybesingleconc cast_off_n4_with_warn [inherit_fractal inherit_gensting insert_number 3]
                    nullsecond [mandatory_secondary_call]

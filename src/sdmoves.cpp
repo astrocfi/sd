@@ -1520,8 +1520,6 @@ static const coordrec supernicethingqtag = {s_qtag, 0x23,   /* really precise co
       -1, -1, -1, -1, -1, -1, -1, -1,
       -1, -1, -1, -1, -1, -1, -1, -1}};
 
-enum { matrix_info_capacity = MAX_PEOPLE };
-
 static int start_matrix_call(
    const setup *ss,
    matrix_rec matrix_info[],
@@ -1570,7 +1568,7 @@ static int start_matrix_call(
         why_cant_the_microsoft_compiler_handle_a_simple_integer_variable++) {
       if (ss->people[why_cant_the_microsoft_compiler_handle_a_simple_integer_variable].id1 ||
           (flags & MTX_INCLUDE_PHANTOMS)) {
-         if (nump == matrix_info_capacity) fail("?????too many people????");
+         if (nump == MAX_PEOPLE) fail("?????too many people????");
          copy_person(people, nump, ss, why_cant_the_microsoft_compiler_handle_a_simple_integer_variable);
 
          matrix_info[nump].nicex = nicethingyptr->xca[why_cant_the_microsoft_compiler_handle_a_simple_integer_variable];
@@ -2868,7 +2866,7 @@ static int matrixmove(
 {
    setup people;
    result->result_flags.misc = ss->result_flags.misc;  // Copy the whole word.
-   matrix_rec matrix_info[matrix_info_capacity+1];
+   matrix_rec matrix_info[MAX_PEOPLE+1];
    selector_kind saved_selector = current_options.who.who[0];
    int repetition_count;
    int i, nump;
@@ -3392,7 +3390,7 @@ static int jaywalk_recurse(
    uint32_t flags) THROW_DECL
 {
    int i, j, k;
-   matrix_rec best_info[matrix_info_capacity+1];
+   matrix_rec best_info[MAX_PEOPLE+1];
    int best_cost = 0;
 
    // Pre-clean: Clear out any links that aren't bidirectional.
@@ -3458,7 +3456,7 @@ static int jaywalk_recurse(
                // This person wants to jay walk with someone.  First, save a temporary
                // copy of the whole matrix_info array;
 
-               matrix_rec temp_info[matrix_info_capacity+1];
+               matrix_rec temp_info[MAX_PEOPLE+1];
 
                for (j=0; j<nump; j++) temp_info[j] = matrix_info[j];
 
@@ -3669,7 +3667,7 @@ static int partner_matrixmove(
    setup *result) THROW_DECL
 {
    setup people;
-   matrix_rec matrix_info[matrix_info_capacity+1];
+   matrix_rec matrix_info[MAX_PEOPLE+1];
    int i, nump;
 
    if (ss->cmd.cmd_misc_flags & CMD_MISC__MUST_SPLIT_MASK)
@@ -3784,7 +3782,7 @@ extern void brute_force_merge(const setup *res1, const setup *res2,
       // get past start_matrix_call.
 
       setup people;
-      matrix_rec matrix_info[matrix_info_capacity+1];
+      matrix_rec matrix_info[MAX_PEOPLE+1];
 
       int nump = start_matrix_call(res1, matrix_info, schema_matrix, 0, 0, &people);
 
@@ -3833,8 +3831,8 @@ extern void drag_someone_and_move(setup *ss, parse_block *parseptr, setup *resul
    THROW_DECL
 {
    setup people, second_people;
-   matrix_rec matrix_info[matrix_info_capacity+1];
-   matrix_rec second_matrix_info[matrix_info_capacity+1];
+   matrix_rec matrix_info[MAX_PEOPLE+1];
+   matrix_rec second_matrix_info[MAX_PEOPLE+1];
    int i;
    bool fudged_start = false;
    who_list saved_selector = current_options.who;
@@ -4077,7 +4075,7 @@ static bool try_this_split(uint32_t splitting_indicator,
          if (y < 0) j = 0;
          else j = 6;
          if      (x < -2*skb_box[0]) j += 5;
-         if      (x < -skb_box[0]) j += 4;
+         else if (x < -skb_box[0]) j += 4;
          else if (x < 0) j += 3;
          else if (x < skb_box[0]) j += 2;
          else if (x < 2*skb_box[0]) j += 1;
@@ -4087,7 +4085,7 @@ static bool try_this_split(uint32_t splitting_indicator,
          if (x < 0) j = 0;
          else j = 6;
          if      (y < -2*skb_box[0]) j += 5;
-         if      (y < -skb_box[0]) j += 4;
+         else if (y < -skb_box[0]) j += 4;
          else if (y < 0) j += 3;
          else if (y < skb_box[0]) j += 2;
          else if (y < 2*skb_box[0]) j += 1;
@@ -4128,14 +4126,16 @@ static bool try_this_split(uint32_t splitting_indicator,
       after_matrix_info[i].deltarot += result->rotation;
 
       for (k=0 ; k<numgroups ; k++) {
-         if (((after_matrix_info[i].id1 ^ before_matrix_info[Bindex[k]].id1) & XPID_MASK) == 0)
+         if (Bindex[k] >= 0 &&
+             ((after_matrix_info[i].id1 ^ before_matrix_info[Bindex[k]].id1) & XPID_MASK) == 0)
             Aindex[k] = i;
       }
    }
 
    for (k=0 ; k<numgroups ; k++) {
       if (Eindex[k] > 0) {
-         if (Aindex[k] < 0) fail("Sorry6.");
+         if (Aindex[k] < 0) fail("Internal error: please report this - Aindex.");
+         if (Bindex[k] < 0) fail("Internal error: please report this - Bindex.");
          deltax[k] = before_matrix_info[Bindex[k]].x - after_matrix_info[Aindex[k]].x;
          deltay[k] = before_matrix_info[Bindex[k]].y - after_matrix_info[Aindex[k]].y;
       }
@@ -4208,8 +4208,8 @@ extern void anchor_someone_and_move(
    setup *result)  THROW_DECL
 {
    setup before_people;
-   matrix_rec before_matrix_info[matrix_info_capacity+1];
-   matrix_rec after_matrix_info[matrix_info_capacity+1];
+   matrix_rec before_matrix_info[MAX_PEOPLE+1];
+   matrix_rec after_matrix_info[MAX_PEOPLE+1];
 
    who_list saved_selector = current_options.who;
    setup saved_start_people = *ss;
