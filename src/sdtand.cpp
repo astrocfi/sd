@@ -1160,7 +1160,7 @@ void tandrec::unpack_us(
    if (!my_huge_map)
       fail("This would go to an impossible setup.");
 
-   for (i=0; i<MAX_PEOPLE; i++) {
+   for (i=0; i<=attr::slimit(result); i++) {
       if (my_huge_map[i] >= 0) {
          personrec fb = hyperarray[my_huge_map[i]];
 

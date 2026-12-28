@@ -4666,6 +4666,8 @@ static void do_concept_checkerboard(
        d_north, d_south, 0, {2, 3, 6, 7}, {0, 1, 4, 5}, {0, 1, 4, 5}, {0, 1, 4, 5}, {11, 1, 3, 9}},
       {s2x4, 0,              0xC3C3,     0x00AA,      // outfacers are ends
        d_north, d_south, 0, {0, 3, 4, 7}, {-1, -1, -1, -1}, {1, 2, 5, 6}, {-1, -1, -1, -1}, {-1}},
+      {s2x4, 0,              0x3C3C,     0x00AA,      // outfacers are centers
+       d_north, d_south, 0, {1, 2, 5, 6}, {-1, -1, -1, -1}, {0, 3, 4, 7}, {-1, -1, -1, -1}, {-1}},
       {s2x4, 0,              0xF00F,     0x00AA,      // unsymmetrical, outfacers on left
        d_north, d_south, 0, {0, 1, 6, 7}, {-1, -1, -1, -1}, {2, 3, 4, 5}, {-1, -1, -1, -1}, {-1}},
       {s2x4, 0,              0x0FF0,     0x00AA,      // unsymmetrical, outfacers on right

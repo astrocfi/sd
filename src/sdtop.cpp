@@ -1826,6 +1826,8 @@ restriction_tester::restr_initializer restriction_tester::restr_init_table0[] = 
     {1, 3, 0}, {0}, {0}, false, chk_spec_directions},
    {s_qtag,    cr_dmd_ctrs_mwv, 4, {3, 2, 6, 7, -1},
     {0, 2, 0}, {0}, {0}, false, chk_spec_directions},
+   {s_bone,    cr_bone_ctrs_mwv, 4, {3, 2, 6, 7, -1},
+    {0, 2, 0}, {0}, {0}, false, chk_spec_directions},
    {s_ptpd,    cr_dmd_ctrs_mwv, 4, {1, 3, 7, 5, -1},
     {1, 3, 0}, {0}, {0}, false, chk_spec_directions},
    {s2x2dmd,    cr_dmd_ctrs_mwv, 8, {1, 3, 7, 5, 11, 9, 13, 15, -1},
@@ -4487,6 +4489,7 @@ extern callarray *assoc(
       case cr_dmd_pts_1f:
          goto check_tt;
       case cr_dmd_ctrs_mwv:
+      case cr_bone_ctrs_mwv:
          if ((tt.assump_both+1) & 2) {
             switch (ssA) {
             case cr_dmd_ctrs_mwv:

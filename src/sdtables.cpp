@@ -392,6 +392,8 @@ selector_item selector_list[] = {
    // These are in the "selector_INVISIBLE_START" section.  They are never parsed.
    {"Mbeaus???",    "Mbeaus???",   "MBEAUS???",    "MBEAUS???",   selector_uninitialized},
    {"Mbelles???",   "Mbelles???",  "MBELLES???",   "MBELLES???",  selector_uninitialized},
+   {"rightwing???", "rightwing???","rightwing???", "rightwing???",selector_uninitialized},
+   {"leftwing???",  "leftwing???", "leftwing???",  "leftwing???", selector_uninitialized},
    {"notctr dmd???","notctr dmd???","NOTCTR DMD???","NOTCTR DMD???",selector_uninitialized},
    {(Cstring) 0,    (Cstring) 0,   (Cstring) 0,    (Cstring) 0,   selector_uninitialized}};
 

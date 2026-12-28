@@ -5311,9 +5311,9 @@ call "central spin the windmill" c3a tag ctrwindmill
    seq cast_off_n4_with_warn [inherit_fractal inherit_gensting insert_number 3]
 
 call "_centers @0 the windmill" dontshow tag ctr_any_windmill
-            fractal_is_inherited gen_sting_is_inherited
+            yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
    seq nullcall [mandatory_anycall]
-   seq cast_off_n4_with_warn [inherit_fractal inherit_gensting insert_number 3]
+   seq cast_off_n4_with_warn [inherit_fractal inherit_yoyo inherit_gensting insert_number 3]
 
 call "_outsides face @h" dontshow tag set_windmill_direction
    maybesingleconc nullcall [] quarter_maybe [endscando]
@@ -5324,8 +5324,8 @@ call "_finish spin the windmill, circ @9" dontshow tag finish_windmill
                    circ_n_times [conc_demand_lines conc_force_lines endscando]
 
 call "_finish @0 the windmill, circ @9" dontshow tag finish_any_windmill
-            neednumber fractal_is_inherited gen_sting_is_inherited
-   maybesingleconc ctr_any_windmill [inherit_fractal inherit_gensting]
+            neednumber yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
+   maybesingleconc ctr_any_windmill [inherit_yoyo inherit_fractal inherit_gensting]
                    circ_n_times [conc_demand_lines conc_force_lines endscando]
 
 call "_finish nothing the windmill, circ @9" dontshow tag finish_nothing_windmill
@@ -5339,8 +5339,8 @@ call "_finish spin the windmill, circ @9-1/2" dontshow tag finish_windmill_and_a
                    circ_n_times_and_a_half [conc_demand_lines conc_force_lines endscando]
 
 call "_finish @0 the windmill, circ @9-1/2" dontshow tag finish_any_windmill_and_a_half
-            neednumber fractal_is_inherited gen_sting_is_inherited
-   maybesingleconc ctr_any_windmill [inherit_fractal inherit_gensting]
+            neednumber yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
+   maybesingleconc ctr_any_windmill [inherit_yoyo inherit_fractal inherit_gensting]
                    circ_n_times_and_a_half [conc_demand_lines conc_force_lines endscando]
 
 call "_finish nothing the windmill, circ @9-1/2" dontshow tag finish_nothing_windmill_and_a_half
@@ -5359,9 +5359,9 @@ call "spin the windmill, outsides go as you are" a2
 
 call "@0 the windmill, outsides @h" c1
    // This one if the <anything> is a 4-person call for the centers.
-            sequence_starter fractal_is_inherited gen_sting_is_inherited
+            sequence_starter yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
    seq set_windmill_direction []
-   seq finish_any_windmill [inherit_fractal inherit_gensting insert_number 2]
+   seq finish_any_windmill [inherit_yoyo inherit_fractal inherit_gensting insert_number 2]
    // This one if the <anything> is an 8-person call.
             sequence_starter fractal_is_inherited gen_sting_is_inherited
    seq nullcall [mandatory_anycall]
@@ -5432,13 +5432,13 @@ call "spin the windmill, outsides @m" a2
                    nullsecond [mandatory_secondary_call]
 
 call "@0 the windmill, outsides @m" c1
-            sequence_starter fractal_is_inherited gen_sting_is_inherited
-   maybesingleconc ctr_any_windmill [inherit_fractal inherit_gensting] nullsecond [mandatory_secondary_call]
-            gen_sting_is_inherited
+            sequence_starter yoyo_is_inherited fractal_is_inherited gen_sting_is_inherited
+   maybesingleconc ctr_any_windmill [inherit_yoyo inherit_fractal inherit_gensting] nullsecond [mandatory_secondary_call]
+            fractal_is_inherited gen_sting_is_inherited
    seq nullcall [mandatory_anycall]
-   seq plainwindmillany []
+   seq plainwindmillany [inherit_fractal inherit_gensting]
 
-call "_plain windmill anything, outsides @m" dontshow tag plainwindmillany 
+call "_plain windmill anything, outsides @m" dontshow tag plainwindmillany
             fractal_is_inherited gen_sting_is_inherited
    maybesingleconc cast_off_n4_with_warn [inherit_fractal inherit_gensting insert_number 3]
                    nullsecond [mandatory_secondary_call]
@@ -6743,6 +6743,7 @@ call "partner trade" mainstream
 
 call "_trade, allow t-bone" dontshow tag trade_w_tbone
             left_means_mirror diamond_is_legal 12_16_matrix_means_split
+            gen_sting_is_inherited
    // Need "left" for "half trade", and "parallel_conc_end" for "yoyo trade".
    setup 1x2 1x2
       array [CR1S AL0S]
@@ -13171,6 +13172,9 @@ call "_ @B by the right" dontshow tag odd_frac_by_right
       array [0 CR9S 0 0 ZM0W ZM1W 0 0 CR3S 0]
    setup pdeep2x1dmd wqtag rotate qualifier left dmd_ctrs_mwv
       array [0 0 ZM7W 0 0 0 0 ZM2W 0 0]
+
+   setup bone dhrglass qualifier num 3 left bone_ctrs_mwv
+      array [ZM0N ZM1N ZM2N 0 ZM4N ZM5N ZM6N CR7W]
 
    setup trngl 1x3 rotate qualifier num 1 right dmd_ctrs_mwv
       array [0 CR0N 0 0 0 CR1N]
@@ -24892,7 +24896,7 @@ call "acey deucey" plus tag aceydeucey
             left_means_mirror half_is_inherited yoyo_is_inherited gen_sting_is_inherited
             magic_is_inherited funny_is_inherited mxn_is_inherited rectify_is_inherited
    conc6p_or_normal_or_2x6_2x3
-                    trade_w_tbone    [inherit_left inherit_half inherit_funny inherit_yoyo
+                    trade_w_tbone    [inherit_left inherit_half inherit_yoyo
                                       inherit_gensting suppress_elongation_warnings]
                     circulateforacey [or_anycall inherit_left inherit_half inherit_magic
                                       inherit_funny inherit_mxn inherit_rectify
@@ -28594,8 +28598,14 @@ call "turn and weave" c4a
       array [CCAL3N AL0S AACR1N CR2S]
 
 call "_fold to face" dontshow tag foldtoface
-   setup 1x2 1x2 rotate restriction forbidden wave_only
+            left_means_mirror  // For the single wheel trick.
+   setup 1x2 1x2 rotate qualifier wave_only
       array [CR0E AL0E]
+   // It's really just a single wheel, right?
+   setup 1x2 1x2 rotate restriction unusual 2fl_only
+      predscantdocallinsetup
+         if 1x2_beau_or_miniwave [CR0E AL0E]
+         if always [0 AL1E]
             alternate_definition [cross] c2
    setup 1x4 2x2 restriction forbidden wave_only
       array [CR1S CR1S AL0S AL0S]
@@ -28648,9 +28658,10 @@ call "_central counter" dontshow tag ctrscounter
    seq splitctrrot [allow_forced_mod inherit_nxn inherit_rectify]
 
 call "_ctrs cross counter" dontshow tag ctrscrosscounter
-            visible_fractions intlk_is_inherited fractal_is_inherited rectify_is_inherited
+            visible_fractions intlk_is_inherited fractal_is_inherited
+            gen_sting_is_inherited rectify_is_inherited
    seq tradethewave []
-   seq cast_off_n4 [inherit_intlk inherit_fractal insert_number 3]
+   seq cast_off_n4 [inherit_intlk inherit_fractal inherit_gensting insert_number 3]
    seq splitctrrot [inherit_rectify or_anycall]
 
 call "_ends counter" dontshow tag endscounter

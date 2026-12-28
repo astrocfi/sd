@@ -4214,17 +4214,56 @@ void do_concept_wing(
    ss->clear_all_overcasts();
    int rstuff = parseptr->concept_ptr->arg1;
 
-   if ((ss->cmd.cmd_misc2_flags & CMD_MISC2__SAID_INVERT) && rstuff == 2) {
-      ss->cmd.cmd_misc2_flags &= ~CMD_MISC2__SAID_INVERT;
-      rstuff = 3;
+   // No such thing as "mystic left wing".  "Mystic wing" is handled
+   // specifically.
+   if (ss->cmd.cmd_misc2_flags & CMD_MISC2__CTR_END_KMASK) {
+      fail("Can't do this.");
    }
 
-   // rstuff is:
-   // 0 - right wing
-   // 1 - left wing
-   // 2 - mystic wing
-   // 3 - invert mystic wing
-   // 4 - other wing
+   // This old code shouldn't be executed.  Code 3 is now its own
+   // item in sdctable.  This keeps "invert mystic wing" from getting
+   // messed up with a lot of serious logic.
+   if (ss->cmd.cmd_misc2_flags & CMD_MISC2__SAID_INVERT) {
+      if (rstuff == 2) {
+         ss->cmd.cmd_misc2_flags &= ~CMD_MISC2__SAID_INVERT;
+         rstuff = 3;
+      }
+      else
+         fail("Can't do this.");
+   }
+
+   // We allow these four setups, with special handling, even though they
+   // don't follow the usual rules for matrix position.  We use a loose
+   // definition of starting in a miniwave of this or that handedness.
+   if ((rstuff < 4) && (ss->kind == sdmd || ss->kind == s_star ||
+       ss->kind == s_hrglass || ss->kind == s_galaxy)) rstuff += 4;
+
+   // These codes are a bit confusing.  They deal with left/right, center/end,
+   // special (galaxy etc.) setup/no, and mystic/no.  Putting in sysmbolic tags
+   // would just make them even more confusing.  Pay attention.
+
+   // rstuff is (asterisk means this is primordial; comes from sdctable)
+   // 0 - * right wing
+   // 1 - * left wing
+   // 2 - * mystic wing
+   // 3 - * invert mystic wing
+   // 4 - right wing, special for dmd etc.
+   // 5 - left wing, special for dmd etc.
+   // 6 - mystic wing, special for dmd etc.
+   // 7 - invert mystic wing, special for dmd etc.
+   // 8 - * other wing
+
+   static selector_kind wing_sel_table[] = {
+      selector_belles,
+      selector_beaus,
+      selector_mysticbelles,
+      selector_mysticbeaus,
+      selector_rightwing,
+      selector_leftwing,
+      selector_rightwing,  // Mystic, will switch in code below.
+      selector_leftwing,   // Mystic, will switch in code below.
+      selector_all
+   };
 
    if (ss->cmd.cmd_misc3_flags & CMD_MISC3__META_NOCMD)
       warn(warn__meta_on_xconc);
@@ -4232,31 +4271,24 @@ void do_concept_wing(
    int i;
    ss->update_id_bits();
 
-   setup normal = *ss;
-   setup winged = *ss;
+   setup wrongwinged = *ss;  // People who are incorrectly winged and need to slide over.
+   setup okwinged = *ss;  // The others.
 
-   normal.clear_people();
-   winged.clear_people();
+   int wrongwinged_count = 0;
+   int okwinged_count = 0;
+   int all_count = 0;
+
+   wrongwinged.clear_people();
+   okwinged.clear_people();
 
    int sizem1 = attr::slimit(ss);
    const coordrec *coordptr = setup_attrs[ss->kind].nice_setup_coords;
    if (!coordptr || sizem1 < 0)
       fail("Can't do this in this setup.");
 
-   int all_people = 0;
-   int normal_people = 0;
-   int winged_people = 0;
-
-   static selector_kind wing_sel_table[] = {
-      selector_belles,
-      selector_beaus,
-      selector_mysticbelles,
-      selector_mysticbeaus,
-      selector_all};
-
    who_list saved_selector = current_options.who;
 
-   // We scan twice -- the first time we put the normal and winged people
+   // We scan twice -- the first time we put the okwinged and wrongwinged people
    // into the setup in which they belong.  The second time, we try to
    // put them in the other setup also.  For the simple cases, we will
    // succeed with everyone in both scans, and both setups will contain
@@ -4266,47 +4298,136 @@ void do_concept_wing(
       for (i=0; i<=sizem1; i++) {
          uint32_t this_id1 = ss->people[i].id1;
          if (this_id1) {
-            if (!pass2) all_people++;
-            current_options.who.who[0] = wing_sel_table[rstuff];
-            if (selectp(ss, i)) {
-               int x = coordptr->xca[i];
-               int y = coordptr->yca[i];
+            if (!pass2) all_count++;
 
-               current_options.who.who[0] = selector_belles;
-               int shift = selectp(ss, i) ? -4 : 4;
+            int place = 0;
+            bool is_center = false;
 
-               switch (this_id1 & 3) {
-               case 0: x += shift; break;
-               case 1: y -= shift; break;
-               case 2: x -= shift; break;
-               case 3: y += shift; break;
+            // What we're going to compute for "place" and "is_center"
+            // will only matter if it's one of these four setups.
+            // "place" is where this person will have to move to
+            // if the predicate is true.
+            switch (ss->kind) {
+            case sdmd: case s_star:
+               place = i^2;   // New place is opposite in the diamond.
+               break;
+            case s_hrglass:
+               if ((i & 2) == 0) {
+                  // Outer box of the hourglass.
+                  // Place we have to swap with depends on facing direction.
+                  place = ((this_id1 & 1) != 0) ? i^5 : i^1;
                }
+               else {
+                  // Center diamond of the hourglass.
+                  place = i^4;   // New place is opposite position in ctr dmd.
+                  is_center = true;
+               }
+               break;
+            case s_galaxy:
+               if ((i & 1) == 0) {
+                  // Point of the galaxy.
+                  place = i^4;   // New place is opposite galaxy point.
+               }
+               else {
+                  // Center box of the galaxy.
+                  // Place we have to swap with depends on facing direction.
+                  place = ((this_id1 & 1) != 0) ? 8-i : i^2;
+                  is_center = true;
+               }
+               break;
+            }
 
-               int place = coordptr->get_index_from_coords(x, y);
-               if (place < 0)
-                  fail("Can't do this.");
+            // Find out whether this person is incorrectly "winged":
+            // Right wing: is this person in a left-handed miniwave, that is,
+            // a belle?  Left wing: is this person in a right-handed miniwave?
+            // A "yes" means person is wrong-winged and needs to be switched.
 
-               if (pass2) {
-                  if (!normal.people[place].id1) {
-                     normal_people++;
-                     copy_person(&normal, place, ss, i);
+            // For "mystic wing" or "invert mystic wing" with special setups
+            // (code 6 or 7) use our knowledge of centers and ends to flip the
+            // predicates as needed for each person.
+
+            current_options.who.who[0] = wing_sel_table[
+               ((rstuff & 0xFE) == 6 && is_center) ? rstuff^1 : rstuff];
+
+            if (selectp(ss, i)) {
+               // Person is incorrectly winged; needs to go into
+               // the "wrongwinged" setup, while being repositioned, on pass 1.
+
+               if (rstuff >= 4 && rstuff != 8) {
+                  // We know it's one of these four.
+                  switch (ss->kind) {
+                  case sdmd: case s_star:
+                     place = i^2;   // New place is opposite in the diamond.
+                     break;
+                  case s_hrglass:
+                     if ((i & 2) == 0) {
+                        // box
+                        place = ((this_id1 & 1) != 0) ? i^5 : i^1;
+                     }
+                     else {
+                        // diamond
+                        place = i^4;   // New place is opposite position in ctr dmd.
+                     }
+                     break;
+                  case s_galaxy:
+                     if ((i & 1) == 0)
+                        place = i^4;   // New place is opposite galaxy point.
+                     else
+                        place = ((this_id1 & 1) != 0) ? 8-i : i^2;
+                     break;
                   }
                }
                else {
-                  winged_people++;
-                  copy_person(&winged, place, ss, i);
+                  int x = coordptr->xca[i];
+                  int y = coordptr->yca[i];
+
+                  current_options.who.who[0] = selector_belles;
+                  int shift = selectp(ss, i) ? -4 : 4;
+
+                  // Find out how to move this incorrectly winged person to get him
+                  // into the right place.  This depends on the setup being the standard
+                  // "matrix-positions-have-delta-equals-4" arrangement.  If not, the
+                  // "place" code below will fail.
+                  switch (this_id1 & 3) {
+                  case 0: x += shift; break;
+                  case 1: y -= shift; break;
+                  case 2: x -= shift; break;
+                  case 3: y += shift; break;
+                  }
+
+                  place = coordptr->get_index_from_coords(x, y);
+                  if (place < 0)
+                     fail("Can't do this.");
+               }
+
+               if (pass2) {
+                  // Pass 2, person was wrongwinged.  He was already repositioned into
+                  // the wrongwinged array.  Reposition him again in the okwinged array.
+                  if (!okwinged.people[place].id1) {
+                     okwinged_count++;
+                     copy_person(&okwinged, place, ss, i);
+                  }
+               }
+               else {
+                  // Pass 1, person is wrongwinged.  Fix his wingedness
+                  // while placing him in the wrongwinged array.
+                  wrongwinged_count++;
+                  copy_person(&wrongwinged, place, ss, i);
                }
             }
             else {
                if (pass2) {
-                  if (!winged.people[i].id1) {
-                     winged_people++;
-                     copy_person(&winged, i, ss, i);
+                  // Pass 2, person is OK.  Copy him into the wrongwinged array
+                  // if he isn't already there.
+                  if (!wrongwinged.people[i].id1) {
+                     wrongwinged_count++;
+                     copy_person(&wrongwinged, i, ss, i);
                   }
                }
                else {
-                  normal_people++;
-                  copy_person(&normal, i, ss, i);
+                  // Pass 1, person is OK.  Copy him into the okwinged array.
+                  okwinged_count++;
+                  copy_person(&okwinged, i, ss, i);
                }
             }
          }
@@ -4318,48 +4439,48 @@ void do_concept_wing(
    current_options.who = saved_selector;
 
    setup the_results[2];
-   bool normal_was_ok = false;
+   bool okwinged_was_ok = false;
 
    // It's possible that one or the other setup will have so few people
    // (for example, zero) that it won't be able to do the call.
    // If so, use the other setup.  After checking that it has all people.
 
    try {
-      normal.update_id_bits();
-      move(&normal, false, &the_results[0]);
+      okwinged.update_id_bits();
+      move(&okwinged, false, &the_results[0]);
 
-      if (all_people == normal_people) {
+      if (all_count == okwinged_count) {
          *result = the_results[0];  // We had everyone, and it worked.  That's good enough.
          return;
       }
 
       // It worked, but not everyone was present.  Do the other setup and merge.
-      normal_was_ok = true;
+      okwinged_was_ok = true;
    }
    catch(error_flag_type) {
    }
 
-   // We need to use the winged people.
+   // We need to use the wrongwinged people.
 
    try {
-      winged.update_id_bits();
-      move(&winged, false, &the_results[1]);
+      wrongwinged.update_id_bits();
+      move(&wrongwinged, false, &the_results[1]);
    }
    catch(error_flag_type) {
       fail("Can't do this.");
    }
 
-   if (!normal_was_ok) {
-      // The winged people are OK, but, since the normal people failed, the winged
+   if (!okwinged_was_ok) {
+      // The wrongwinged people are OK, but, since the okwinged people failed, the wrongwinged
       // people are all we have.  Be sure they include everyone.
-      if (all_people == winged_people) {
+      if (all_count == wrongwinged_count) {
          *result = the_results[1];
          return;
       }
       fail("Can't do this.");
    }
 
-   // The normal and winged people are both OK, and need to be merged.
+   // The okwinged and wrongwinged people are both OK, and need to be merged.
 
    the_results[1].result_flags = get_multiple_parallel_resultflags(the_results, 2);
 
@@ -4391,7 +4512,7 @@ void do_concept_wing(
    // of the people into the two setups.  (Maybe we can do better,
    // but we can't do better just now.)  Then merge them in the usual way.
 
-   if (all_people != normal_people+winged_people)
+   if (all_count != okwinged_count+wrongwinged_count)
       fail("Can't do this.");
 
    merge_table::merge_setups(&the_results[0], merge_after_dyp, &the_results[1]);

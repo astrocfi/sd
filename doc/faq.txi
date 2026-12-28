@@ -4,14 +4,19 @@
 @c Time-stamp: <5 Feb 2024 wba>
 
 @sp 2
-@noindent Copyright @copyright{} 1996-2024 William B. Ackerman
+@noindent Copyright @copyright{} 1996-2026 William B. Ackerman
 
 @contents
 
 @unnumberedsec How can I use the new @strong{mainstream} and @strong{plus} lists?
 
+The new @strong{mainstream} and @strong{plus} programs are now
+recognized naturally.  But there was some temporary treatment of the
+transitional programs for a while, as described below.  The new
+@strong{mainstream26} and @strong{plus26} no longer exist in Sd.
+
 Two new programs were temporarily added to Sd in early 2026 to handle the
-``Transitionary Implementation Phase of the Program Policy'' (TIPPP).
+``Transitional Implementation Phase of the Program Policy'' (TIPPP).
 These programs, as per a vote in Callerlab, went into effect in
 September 2026.  Sd recognized, in addition the @strong{mainstream}
 and @strong{plus} programs, the new programs called @strong{mainstream26}
@@ -79,14 +84,29 @@ programs, and the transitional programs were removed.  The calls in the first
 list above are supported at mainstream.  The calls in the second
 list above are supported at plus.
 
+@unnumberedsec How can I do things like @strong{press}, @strong{truck},
+and @strong{curve} in 1/4 tag spots or hourglasses?
+
+Sd deliberately disables such actions to prevent misuse, since
+individual dancer positions in those setups are imprecise.  To
+override that, give the @strong{3x4 matrix] concept.  That will
+snap all the dancers into acceptable positions.
+
+@unnumberedsec Sd sometimes gets fussy about a ``C1 phantom'' setup or the
+approximately equivalent ``4x4 matrix''.  How can I deal with this?
+
+This is a common problem, and Sd can usually solve it if you give an explicit
+``C1 phantom nothing'' or ``4x4 matrix nothing'' command.  Often you can
+just put the appropriate concept in front of whatever you are trying to do.
+Of course you don't say those words while calling.
+
 @unnumberedsec How does the stuff for calling just to two couples work?
 
 Give @strong{two couples only} as the starting command, instead of the
 more common things like @strong{heads start}.  You will be given a
 4-dancer setup (facing couples) as though they are the heads of a
-square.  You can call 4-person material at this point.  If you go
-into a wave and call @strong{motivate}, you will be told that it's
-illegal.
+square.  You can call 4-person material at this point.  If you go into
+a wave and call @strong{motivate}, you will be told that it's illegal.
 
 You can go into larger setups at any time.  The most common way is
 with an @strong{assume} operation.  The setup will be expanded to the

@@ -4257,6 +4257,9 @@ These restrictions are "overloaded" -- their meaning depends on the starting set
                   bone6, both the RH and LH versions will pass, so that splitting will
                   take place.
 
+   cr_bone_ctrs_mwv        Q        bone only:  like dmd_ctrs_mwv, but doesn't check for triangles.
+                                    Looks only at the center line of 4.
+
    dmd_ctrs_1f             Q        dmd, trngl, trngl4, bone, bone6, short6, rigger,
                                     1x4, 1x8 - the centers or base (2 or 4 of them)
                                     are in a couple.  For 1x8, it checks the centers of
