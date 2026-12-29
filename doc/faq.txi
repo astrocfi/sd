@@ -84,16 +84,14 @@ programs, and the transitional programs were removed.  The calls in the first
 list above are supported at mainstream.  The calls in the second
 list above are supported at plus.
 
-@unnumberedsec How can I do things like @strong{press}, @strong{truck},
-and @strong{curve} in 1/4 tag spots or hourglasses?
+@unnumberedsec How can I do things like @strong{press}, @strong{truck}, and @strong{curve} in 1/4 tag spots or hourglasses?
 
 Sd deliberately disables such actions to prevent misuse, since
 individual dancer positions in those setups are imprecise.  To
-override that, give the @strong{3x4 matrix] concept.  That will
+override that, give the @strong{3x4 matrix} concept.  That will
 snap all the dancers into acceptable positions.
 
-@unnumberedsec Sd sometimes gets fussy about a ``C1 phantom'' setup or the
-approximately equivalent ``4x4 matrix''.  How can I deal with this?
+@unnumberedsec Sd sometimes gets fussy about a ``C1 phantom'' setup or the approximately equivalent ``4x4 matrix''.  How can I deal with this?
 
 This is a common problem, and Sd can usually solve it if you give an explicit
 ``C1 phantom nothing'' or ``4x4 matrix nothing'' command.  Often you can

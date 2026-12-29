@@ -475,7 +475,7 @@ and then do the winmergeu ritual.  See below.
 Now create the new private branch.  That's what the "-c" does.
 git switch -c wba-3987-8
 Switched to a new branch 'wba-3987-8'
-git branch --set-upstream-to=origin/main wba-3987-8
+NONONO git branch --set-upstream-to=origin/main wba-3987-8
 The new branch won't be visible yet.  It won't become visible
 until something is pushed through it.
 But "git branch" will show it.  With an asterisk.  And in green.
@@ -483,8 +483,8 @@ But "git branch" will show it.  With an asterisk.  And in green.
 ------------------
 FIRST TIME:  Git pull
 It will say I have to
-git branch --set-upstream-to=origin/main wba-3987-8
-Did that above.
+NONONO git branch --set-upstream-to=origin/main wba-3987-8
+NONONO Did that above.
 It said
 branch 'wba-3987-8' set up to track 'origin/main'.
 ------------------
@@ -550,9 +550,40 @@ Now the files have disappeared from "git status".
 **** about it.  It doesn't become visible until the first push of actual
 **** files has occurred.
 
-Try a push.  Unless first time, I'm done!
-Well, do
-git push origin HEAD:main
+FIRST TIME:
+
+git push -u origin HEAD
+It will say:
+
+Create a pull request for 'wba-3987-8' on GitHub by visiting:
+     https://github.com/astrocfi/sd/pull/new/wba-3987-8
+
+Do so.  It will go to a page titled "Open a pull request".
+It will show "base:main" and "compare:wba-3987-8".
+CHANGE THE FORMER TO 39.87 THAT'S THE IMPORTANT STEP!  EVEN THOUGH
+GEMINI HAS TOLD ME TO DO SOMETHING ELSE.
+CHANGE IT TO 39.87 THAT'S THE IMPORTANT STEP!
+
+It will seed the title with something nondescript, like "Wba 3987 8".
+Set it to something perhaps better, and set the dscription from the
+"commit" file that I wrote.
+
+It will show a green "create pull request" button.  Choose reviewers,
+then click the button.
+
+It will announce that it is awaiting required reviews.  And it will
+complain about some "continuous integration" tests that it ran instantly.
+One is that the regression tests apparently failed.  Sometimes the
+regression tests have to be pushed first; sometime the code.  Either way,
+you're screwed if the CI mechanism is hyperactive.  Don't worry about it.
+Regression tests will all be run, by everyone, in good time.  Another
+"CI" problem seems to be that it wants to run some "spelling" and
+"prose writing style" checks, some of them possibly being Python
+scripts.  Ignore all that.  Another is that another hyperactive test
+involves building "postscript" versions of the documentation, including
+appnote3.pso and appnote4.dvi.  There are no ".ps" or ".pso" files,
+or uses of "dvips", anywhere in the active Sd files.
+
 
 ****************** THAT WILL FAIL, OF COURSE; THEN DO THIS
 git checkout -b fix/whatthefuckiswrong
@@ -577,9 +608,9 @@ So I am, as usual, in uncharted territory here.
 Click on "Create Pull Request".
 
 It will claim to need to run 5 checks, and will fail most of them, of course.
-Someting about "Run Tests / Docs", which apparently failed to create or update
+Something about "Run Tests / Docs", which apparently failed to create or update
 a "developer guide".  The error message seems to mention appnote3.ps and
-appnote3.pso.  No such files exist.  And it will faill some tests because
+appnote3.pso.  No such files exist.  And it will fail some tests because
 it seems to want to get into a fight over Commonwealth spellings.
 
 

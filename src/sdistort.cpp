@@ -4239,7 +4239,7 @@ void do_concept_wing(
        ss->kind == s_hrglass || ss->kind == s_galaxy)) rstuff += 4;
 
    // These codes are a bit confusing.  They deal with left/right, center/end,
-   // special (galaxy etc.) setup/no, and mystic/no.  Putting in sysmbolic tags
+   // special (galaxy etc.) setup/no, and mystic/no.  Putting in symbolic tags
    // would just make them even more confusing.  Pay attention.
 
    // rstuff is (asterisk means this is primordial; comes from sdctable)
