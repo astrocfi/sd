@@ -1583,6 +1583,8 @@ enum selector_kind {
    // Start of invisible selectors.
    selector_mysticbeaus,      selector_INVISIBLE_START = selector_mysticbeaus,
    selector_mysticbelles,
+   selector_rightwing,
+   selector_leftwing,
    selector_notctrdmd,
    selector_ENUM_EXTENT   // Not a selector; indicates extent of the enum.
 };

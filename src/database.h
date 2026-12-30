@@ -45,7 +45,7 @@
 // database format version.
 
 #define DATABASE_MAGIC_NUM 21316
-#define DATABASE_FORMAT_VERSION 437
+#define DATABASE_FORMAT_VERSION 438
 
 
 // We used to do some stuff to cater to compiler vendors (e.g. Sun
@@ -1089,6 +1089,7 @@ enum call_restriction {
    cr_dmd_ctrs_mwv,        // Qualifier only.
    cr_dmd_ctrs_mwv_no_mirror,  // Qualifier only.
    cr_dmd_ctrs_mwv_change_to_34_tag,// Qualifier only.
+   cr_bone_ctrs_mwv,       // Qualifier only.
    cr_spd_base_mwv,        // Qualifier only.
    cr_qtag_mwv,            // Qualifier only.
    cr_qtag_mag_mwv,        // Qualifier only.

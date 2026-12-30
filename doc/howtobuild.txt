@@ -375,15 +375,15 @@ git switch <branch-name>
 (The "-c" option will create that branch.)
 
 Code files:
-cd wba\sd\src
+cd C:\Users\wba\sd\src
 winmergeu . C:\Users\wba\sdgit\sd\src
 
 Regression files:
-cd wba\newregress\r
+cd C:\Users\wba\newregress\r
 winmergeu . C:\Users\wba\sdgit\sd-regression\regression_tests
 
 Doc files:
-cd wba\sd\doc
+cd C:\Users\wba\sd\doc
 winmergeu . C:\Users\wba\sdgit\sd\doc
 
 
@@ -402,10 +402,6 @@ Git manages source files in sdgit\sd\src
     and doc files in        sdgit\sd\doc
     and regression tests in sdgit\sd-regression\regression_tests
 
-CREATE A PERSONAL BRANCH
-
-git switch -c 39.86-bill
-
 
 cd \wba\sdgit\sd
 // This is the new branch being created.  Do this only once for a new version.
@@ -420,79 +416,274 @@ git push --set-upstream origin 39.86
    Won't show anything.
 
 
+****************************************************************
+================================================================
+HOW TO MAKE AN EDIT AND PUSH SAME.
+================================================================
+****************************************************************
+
+================================================================
+****************************************************************
+****************************************************************
+****************************************************************
+!!!!!!!!!! FOLLOW THESE INSTRUCTIONS PRECISELY !!!!!!!!!!!!!!!!!
+
+DO NOT DEVIATE FROM THEM IN THE SLIGHTEST.
+IF ANYTHING GOES WRONG, STOP.  DO NOT ATTEMPT TO FIX IT.
+DO NOT ASK AN AI AGENT HOW TO FIX IT.  ASK A HUMAN TO EXPLAIN
+WHAT I DID WRONG.  THEN MODIFY THESE INSTRUCTIONS ACCORDING TO
+WHAT THEY SAID, BLOW AWAY THE FAILED ATTEMPT, AND START OVER.
+****************************************************************
+****************************************************************
+****************************************************************
+================================================================
+
+This procedure will be different (more things to do) when first creating the branch.
+It's easier when re-using the branch.  The extra steps for creating the branch will be
+clearly labelled.  In each case, follow the instructions precisely.
 
 
-EACH TIME YOU MADE CHANGES TO FILES AND WANT TO TAKE A SNAPSHOT:
+My work goes onto private branches like wba-3987-8, subordinate to 39.87, subordinate to
+main.  Management creates main and 39.87, I can create whatever subordinate branches I
+wish.  I can do all my work on one such branch, or create a new branch for each
+bug-fix operation.  This section assumes that the branch already exists. The next section
+describes the situation when creating a new sub-branch.
 
-First, copy the actual files from wba\sd to wba\sdgit\sd\src
-
-Now git status should show the changed files in red.
-
-Git add .
-
-Now the files are green.
-
-git commit
-It will open an editor.
-
-Files will disappear from "git status" command; they are in the repository.  Or something.
-
-git pull
-
-If nothing, it says "Already up to date."
-Or it may have pulled something into the workarea.
-The workarea will be reported as clean; the files in it will have changed.
+BUT FIRST:  More Git nonsense:
+I can't "switch" to someone else's branch if my computer can't see it.  I may
+need to do this in order to see all branches, that is, in order to make this:
+C:\Users\wba\sdgit\sd-regression\regression_tests>git switch whatever
+work:
+C:\Users\wba\sdgit\sd-regression>git fetch --all --prune
+git branch
+should now show all visible branches, with an asterisk on the current one.
+And it's in green.
 
 
+------------------
+FIRST TIME: CREATE A PERSONAL BRANCH
 
-cd \wba\sdgit\sd
-git add .   (or git add <list of files>)
-git commit -m "message"
-git pull
-[pray for no merge conflicts, resolve if necessary]
-[if pull did something, re-run the regression tests if you want to]
-git push
+cd C:\Users\wba\sdgit\sd\src
 
-cd \wba\sdgit\sd\sd-regression
-git add .   (or git add <list of files>)
-git commit -m "message"
-git pull
-[pray for no merge conflicts, resolve if necessary]
-git push
+NONONO NOT FOR THE NEW BRANCH git checkout -b 39.87
+This is my base.  It is the public release branch.
+git switch 39.87
+THIS IS IMPORTANT!  IT MUST BE SUBORDINATE TO THE RELEASE BRANCH,
+NOT TO MAIN OR ANY OTHER WBA BRANCH!
+Might want to do a git pull right now,
+and then do the winmergeu ritual.  See below.
+Now create the new private branch.  That's what the "-c" does.
+git switch -c wba-3987-8
+Switched to a new branch 'wba-3987-8'
+NONONO git branch --set-upstream-to=origin/main wba-3987-8
+The new branch won't be visible yet.  It won't become visible
+until something is pushed through it.
+But "git branch" will show it.  With an asterisk.  And in green.
+
+------------------
+FIRST TIME:  Git pull
+It will say I have to
+NONONO git branch --set-upstream-to=origin/main wba-3987-8
+NONONO Did that above.
+It said
+branch 'wba-3987-8' set up to track 'origin/main'.
+------------------
+NOT FIRST TIME:  Check that the branch is visible in the Git web page.
+------------------
+
+Do another git pull / winmergeu ritual.  Of course the new branch doesn't yet
+have my new stuff.  Do these three checks.  Just cut and paste these pairs of lines.
+
+Code files:
+cd C:\Users\wba\sd\src
+winmergeu . C:\Users\wba\sdgit\sd\src
+
+Doc files:
+cd C:\Users\wba\sd\doc
+winmergeu . C:\Users\wba\sdgit\sd\doc
+
+Regression files:
+cd C:\Users\wba\newregress\r
+winmergeu . C:\Users\wba\sdgit\sd-regression\regression_tests
+
+
+***** It seems this won't work until src & doc have been pushed.
+*Select the branch with
+*cd C:\Users\wba\sdgit\sd-regression\regression_tests
+*git switch wba-3987-8
 
 
 
+Do another git pull / winmergeu ritual.
+
+Resolve any differences.  The only differences should be things that I
+want to add.
+
+If not first time, do git pulls on all of these, and check them again,
+resolving any problems.  If first time, the files have been created in
+the clean state.  But do a git-pull anyway, for the "set-upstream" stuff.
+
+If did a git pull to clean things up,
+C:\Users\wba\sdgit\sd\src>git status
+On branch 39.87-8
+Your branch is up to date with 'origin/39.87', or ahead of main, or whatever.
+
+nothing to commit, working tree clean
+
+Now I do *NOT* do a push immediately.  I put in the files.
+BUT FIRST: do another compare to check things that may have come
+over from any pull.  Update local files if needed.
+
+Now copy over the files.
+
+red
+
+git add .
+
+green
+
+git commit  Write the description file
+Now the files have disappeared from "git status".
+
+**** FIRST TIME
+**** My private branch isn't yet visible on the Git web page.  Don't worry
+**** about it.  It doesn't become visible until the first push of actual
+**** files has occurred.
+
+FIRST TIME:
+
+git push -u origin HEAD
+It will say:
+
+Create a pull request for 'wba-3987-8' on GitHub by visiting:
+     https://github.com/astrocfi/sd/pull/new/wba-3987-8
+
+Do so.  It will go to a page titled "Open a pull request".
+It will show "base:main" and "compare:wba-3987-8".
+CHANGE THE FORMER TO 39.87 THAT'S THE IMPORTANT STEP!  EVEN THOUGH
+GEMINI HAS TOLD ME TO DO SOMETHING ELSE.
+CHANGE IT TO 39.87 THAT'S THE IMPORTANT STEP!
+
+It will seed the title with something nondescript, like "Wba 3987 8".
+Set it to something perhaps better, and set the dscription from the
+"commit" file that I wrote.
+
+It will show a green "create pull request" button.  Choose reviewers,
+then click the button.
+
+It will announce that it is awaiting required reviews.  And it will
+complain about some "continuous integration" tests that it ran instantly.
+One is that the regression tests apparently failed.  Sometimes the
+regression tests have to be pushed first; sometime the code.  Either way,
+you're screwed if the CI mechanism is hyperactive.  Don't worry about it.
+Regression tests will all be run, by everyone, in good time.  Another
+"CI" problem seems to be that it wants to run some "spelling" and
+"prose writing style" checks, some of them possibly being Python
+scripts.  Ignore all that.  Another is that another hyperactive test
+involves building "postscript" versions of the documentation, including
+appnote3.pso and appnote4.dvi.  There are no ".ps" or ".pso" files,
+or uses of "dvips", anywhere in the active Sd files.
+
+
+****************** THAT WILL FAIL, OF COURSE; THEN DO THIS
+git checkout -b fix/whatthefuckiswrong
+It will say
+Switched to a new branch 'fix/whatthefuckiswrong'
 Now do
-git pull origin 39.86
+git branch
+It will list a bunch of branches
+(including my newly-created-but-failing-wba-3987-8)
+and including
+* fix/whatthefuckiswrong
+with an asterisk
+Then do
+git push -u origin fix/whatthefuckiswrong
+It will say a bunch of stuff, including a web site like
+https://github.com/astrocfi/sd/pull/new/fix/whatthefuckiswrong
+Visit same.  It will bring up "open a pull request", naming
+"main" and "fix/whatthefuckiswrong".
+Fix the former to 39.87 That's the important step!  Even though
+Gemini specifically told me to leave it at "main".
+So I am, as usual, in uncharted territory here.
+Click on "Create Pull Request".
+
+It will claim to need to run 5 checks, and will fail most of them, of course.
+Something about "Run Tests / Docs", which apparently failed to create or update
+a "developer guide".  The error message seems to mention appnote3.ps and
+appnote3.pso.  No such files exist.  And it will fail some tests because
+it seems to want to get into a fight over Commonwealth spellings.
 
 
 
-ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS
-ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS
-ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS ALWAYS
 
-When starting github from the web, 4th lines says main <twistie>.  Select 39.86 or whatever.
-This logs in on that branch.  It is not persistent!  It must be done every time!
+
+
+
+Well, maybe not.  It seems to think I created a new branch (I didn't).
+It seems to want me to visit
+https://github.com/astrocfi/sd/pull/new/wba-3987-8
+which says "open a pullrequest".
+
+ON regression:
+git push will fail, suggest
+git push --set-upstream origin wba-3987-8
+Then follow directions, visiting
+https://github.com/astrocfi/sd-regression/pull/new/wba-3987-8
+To create a PR.
+It will go to page with "Open a pull request".
+goto finsh_pr
+
+**** FIRST TIME FOR THE PUSH
+**** Fails; suggests
+**** git push --set-upstream origin wba-3987-8
+**** 
+**** Do it.  Seems OK.  Sure enough, branch wba-3987-8 is visible!!!
+
+Either way, go to https://github.com/astrocfi/sd/pull/new/wba-3987-8
+If first time, it says
+To https://github.com/astrocfi/sd
+ * [new branch]      wba-3987-8 -> wba-3987-8
+branch 'wba-3987-8' set up to track 'origin/wba-3987-8'.
+
+Go to that site.  The page title is "Open a pull request".
+Or "Comparing changes."
+
+finsh_pr:
+
+Either way, it shows base=main and compare=wba-3987-8
+Fix the former to 39.87 That's the important step!
+(That branch will exist at this point.)
+It has seeded the title and description from the file I gave.
+No it hasn't!  Fix it!
+It says "Able to merge." with a check mark.
+Be sure reviewers are set.
+There is a green button labelled "Create pull request".  Do it,
+after designating lbellini, legakis, and astrocfi as reviewers.
+
+Or, if not first time, click "View pull request".
+
+APPARENTLY DONE!
+
+****************************************************************
+================================================================
+MADE AN EDIT AND PUSHED SAME.
+================================================================
+****************************************************************
 
 TO SEE THE FULL HISTORY OF A BRANCH:
 
 Now line 6 should say "commits" on the right.  Click same.  Clicking on any history item
 will show the "diff".
 
-FINAL THING FROM ROB FRENCH
+TO CLONE A NEW COPY OF THE REPOSITORY
+(I SHOULDN'T EVER NEED TO DO THIS.)
 
-ONE TIME ONLY IN YOUR LIFE:
-
-cd \wba\dev\sd
+cd \wba\sdgit\sd
 git clone https://github.com/astrocfi/sd     [this will create \wba\dev\sd\sd]
 git clone https://github.com/astrocfi/sd-regression      [this will create \wba\dev\sd\sd-regression]
 
 ALWAYS
 
-Use plain cmd shell, not "git cmd".  Always cd to 
-wba\sd\sdgit\sd
-   or
-wba\sd\sdgit\sd-regression
 
 git --version
 git remote -v should show stuff.

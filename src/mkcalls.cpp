@@ -911,6 +911,7 @@ const char *qualtab[] = {
    "dmd_ctrs_mwv",
    "dmd_ctrs_mwv_no_mirror",
    "dmd_ctrs_mwv_change_to_34_tag",
+   "bone_ctrs_mwv",
    "spd_base_mwv",
    "qtag_mwv",
    "qtag_mag_mwv",
